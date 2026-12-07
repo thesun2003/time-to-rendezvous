@@ -1,41 +1,22 @@
 import Phaser from "phaser";
-import MapRoute from "@app/GameObjects/MapRoute";
-import { prototypeMap } from "@app/maps/prototype";
-import { prototypeVisuals } from "@app/maps/prototype/visuals";
+import type { ThemeTokens } from "@app/board/theme";
+import type { MapEntry } from "@app/board/types";
+import BoardLayer from "@app/GameObjects/BoardLayer";
+import PlayLayer from "@app/GameObjects/PlayLayer";
 
+/** The whole map in board units: the board layer underneath, the play layer on top, city names above both. */
 export default class MapContainer extends Phaser.GameObjects.Container {
-    mapImage!: Phaser.GameObjects.Image;
-    routes: Array<MapRoute> = [];
+    readonly board: BoardLayer;
+    readonly play: PlayLayer;
 
-    constructor(scene: Phaser.Scene) {
+    constructor(scene: Phaser.Scene, readonly entry: MapEntry) {
         super(scene);
-
-        this.loadRoutes();
-        this.initGameObjectLogic();
+        this.board = new BoardLayer(scene, entry);
+        this.play = new PlayLayer(scene, entry);
+        this.add([this.board, this.play, this.board.labelLayer]);
     }
 
-    public loadRoutes() {
-        this.routes = prototypeMap.routes.map((route) => new MapRoute(this.scene, route, prototypeVisuals[route.id]));
-    }
-
-    public initGameObjectLogic() {
-        this.setX(400);
-        this.setY(50);
-
-        this.mapImage = new Phaser.GameObjects.Image(this.scene, 550, 350, 'map-us');
-
-        this.render();
-    }
-
-    render() {
-        this.removeInteractive();
-        this.removeAll();
-
-        this.add(this.mapImage);
-        this.routes.forEach((route) => {
-            this.add(route);
-        });
-
-        this.setInteractive();
+    drawBoard(theme: ThemeTokens): void {
+        this.board.draw(theme);
     }
 }

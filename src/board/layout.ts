@@ -1,5 +1,6 @@
 import type { MapRoute } from '@app/engine';
 import { CAR, placeCars, routePath, trackPath } from './geometry';
+import { boxContains, boxesOverlap, labelBox } from './labels';
 import type { MapEntry, XY } from './types';
 
 type Box = [number, number, number, number];
@@ -94,6 +95,16 @@ export function checkLayout({ pack, visuals }: MapEntry): string[] {
                 return Math.hypot(hit[0] - cx, hit[1] - cy) <= CAR.clearance;
             });
             if (!nearShared) problems.push(`route ${a.id}: crosses route ${b.id}`);
+        }
+    }
+    // City names (drawn above the routes, with a halo): on the board, clear of every other city and every other name.
+    const placed = pack.cities.filter((c) => visuals.cities[c.id]).map((c) => ({ id: c.id, box: labelBox(visuals, c.id, c.name) }));
+    for (const { id, box } of placed) {
+        if (box[0] < 0 || box[1] < 0 || box[2] > visuals.board.width || box[3] > visuals.board.height) problems.push(`city ${id}: label outside the board`);
+        for (const other of placed) {
+            if (other.id === id) continue;
+            if (boxContains(box, visuals.cities[other.id].at, CAR.cityRadius)) problems.push(`city ${id}: label overlaps city ${other.id}`);
+            if (other.id > id && boxesOverlap(box, other.box)) problems.push(`city ${id}: label overlaps label of ${other.id}`);
         }
     }
     return problems;

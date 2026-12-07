@@ -2,6 +2,10 @@ import Phaser from "phaser";
 import GameConfig = Phaser.Types.Core.GameConfig;
 import ResourceDeckScene from "./resourceDeckScene";
 import MapScene from "@app/mapScene";
+import { installDevTools } from "@app/client/devTools";
+import { watchSystemTheme } from "@app/client/systemTheme";
+
+watchSystemTheme();
 
 const config: GameConfig = {
     title: 'Time To Rendezvous',
@@ -26,4 +30,7 @@ const config: GameConfig = {
     backgroundColor: "#000033"
 };
 
-export default new Phaser.Game(config)
+const game = new Phaser.Game(config);
+installDevTools(game);
+
+export default game;

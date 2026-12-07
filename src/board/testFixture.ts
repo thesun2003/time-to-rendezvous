@@ -18,7 +18,7 @@ export function fixture(): MapEntry {
     const visuals: MapVisuals = {
         board: { width: 1000, height: 600 },
         land: [[[0, 0], [1000, 0], [1000, 600], [0, 600]]],
-        cities: { a: { at: [100, 100] }, b: { at: [400, 100] }, c: { at: [400, 400] }, d: { at: [100, 400] } },
+        cities: { a: { at: [100, 100], label: { dx: -18, dy: -30, align: 'right' } }, b: { at: [400, 100] }, c: { at: [400, 400] }, d: { at: [100, 400] } },
     };
     return { pack, visuals };
 }

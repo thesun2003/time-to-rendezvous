@@ -43,3 +43,15 @@ test('a route passing over another city is reported', () => {
     entry.pack.routes.push({ id: 'ac', cities: ['a', 'c'], length: 4, colour: 'pink' });
     expect(checkLayout(entry)).toContain('route ac: passes over city e');
 });
+
+test('a label over another city is reported', () => {
+    const entry = fixture();
+    entry.visuals.cities.a = { at: [100, 100], label: { dx: 290, dy: 0 } };
+    expect(checkLayout(entry)).toContain('city a: label overlaps city b');
+});
+
+test('labels off the board are reported', () => {
+    const entry = fixture();
+    entry.visuals.cities.d = { at: [100, 400], label: { dx: -100, dy: 0, align: 'right' } };
+    expect(checkLayout(entry)).toContain('city d: label outside the board');
+});
