@@ -1,7 +1,7 @@
 // Regression tests for the final branch review findings.
 import { expect, test } from 'vitest';
 import { decide } from './decide';
-import { barren, claim, drawDeck, play, playing, withHand } from './test/helpers';
+import { barren, claim, drawDeck, play, playing, withHand } from './testing/helpers';
 import type { CardColour, Command, GameState } from './types';
 
 test('a claim paid in a non-card colour is rejected', () => {

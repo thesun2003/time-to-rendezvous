@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { isActionComplete } from './turn';
-import { drawDeck, endTurn, play, playing, reject } from './test/helpers';
+import { drawDeck, endTurn, play, playing, reject } from './testing/helpers';
 
 test('two deck draws complete the action; EndTurn passes play', () => {
     let s = playing();

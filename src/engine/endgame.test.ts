@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { barren, claim, drawDeck, faceUp, drawTickets, endTurn, keep, play, playWithEvents, playing, reject, withHand } from './test/helpers';
-import { tinyMap } from './test/maps';
+import { barren, claim, drawDeck, faceUp, drawTickets, endTurn, keep, play, playWithEvents, playing, reject, withHand } from './testing/helpers';
+import { tinyMap } from './testing/maps';
 import type { GameState } from './types';
 
 const ids = tinyMap.tickets.map((t) => t.id);

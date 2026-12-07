@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { setupGame } from './setup';
-import { drawDeck, drawTickets, keep, newGame, play, playWithEvents, playing } from './test/helpers';
-import { tinyMap } from './test/maps';
+import { drawDeck, drawTickets, keep, newGame, play, playWithEvents, playing } from './testing/helpers';
+import { tinyMap } from './testing/maps';
 import { redactEvent, viewFor } from './view';
 import type { GameEvent } from './types';
 

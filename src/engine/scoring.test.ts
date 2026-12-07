@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { finalBreakdown, longestTrail, ticketCompleted } from './scoring';
-import { playing } from './test/helpers';
-import { branchMap, tinyMap } from './test/maps';
+import { playing } from './testing/helpers';
+import { branchMap, tinyMap } from './testing/maps';
 import type { GameState, MapRoute, PlayerId } from './types';
 
 const routes = (map: typeof branchMap, ...ids: string[]): MapRoute[] => ids.map((id) => map.routes.find((r) => r.id === id)!);

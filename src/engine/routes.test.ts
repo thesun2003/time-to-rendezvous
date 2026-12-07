@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { canPayRouteColour, routeById } from './routes';
 import { isActionComplete } from './turn';
-import { claim, drawDeck, handOf, play, playing, reject, withHand } from './test/helpers';
-import { tinyMap } from './test/maps';
+import { claim, drawDeck, handOf, play, playing, reject, withHand } from './testing/helpers';
+import { tinyMap } from './testing/maps';
 import type { GameState } from './types';
 
 const fourPlayers = () => playing({ playerIds: ['p1', 'p2', 'p3', 'p4'] });

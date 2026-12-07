@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { decide } from './decide';
 import { legalCommands } from './legal';
-import { drawDeck, drawTickets, newGame, play, playing, withHand } from './test/helpers';
+import { drawDeck, drawTickets, newGame, play, playing, withHand } from './testing/helpers';
 import type { GameState } from './types';
 
 function sampleStates(): GameState[] {

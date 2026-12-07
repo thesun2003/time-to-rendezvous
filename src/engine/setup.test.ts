@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { foldEvents } from './evolve';
 import { setupGame } from './setup';
-import { handOf, keep, newGame, play, reject, sumHand, drawDeck } from './test/helpers';
-import { tinyMap } from './test/maps';
+import { handOf, keep, newGame, play, reject, sumHand, drawDeck } from './testing/helpers';
+import { tinyMap } from './testing/maps';
 import type { CardColour } from './types';
 
 test('setup deals hands, face-up row and tickets', () => {

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { isActionComplete } from './turn';
-import { drawDeck, drawTickets, endTurn, keep, play, playing, reject } from './test/helpers';
-import { tinyMap } from './test/maps';
+import { drawDeck, drawTickets, endTurn, keep, play, playing, reject } from './testing/helpers';
+import { tinyMap } from './testing/maps';
 import type { GameState } from './types';
 
 const order = tinyMap.tickets.map((t) => t.id);

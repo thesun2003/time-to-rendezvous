@@ -4,7 +4,7 @@ import { evolve, foldEvents } from './evolve';
 import { legalCommands } from './legal';
 import { nextRandom } from './rng';
 import { setupGame } from './setup';
-import { tinyMap } from './test/maps';
+import { tinyMap } from './testing/maps';
 import { redactEvent, viewFor } from './view';
 import type { GameEvent, GameSettings, GameState } from './types';
 

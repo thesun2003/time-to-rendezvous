@@ -18,7 +18,7 @@ export default tseslint.config(
         },
     },
     {
-        files: ['src/engine/test/**/*.ts'],
+        files: ['src/engine/testing/**/*.ts'],
         rules: {
             'no-restricted-imports': ['error', { patterns: ['phaser', 'phaser/*', 'mobx', 'mobx/*', '@app/*', '../../*'] }],
         },

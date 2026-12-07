@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { validateMap } from './map';
 import { DEFAULT_SETTINGS } from './settings';
-import { branchMap, tinyMap } from './test/maps';
+import { branchMap, tinyMap } from './testing/maps';
 import type { MapPack } from './types';
 
 const errorsAfter = (mutate: (m: MapPack) => void) => {

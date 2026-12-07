@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { isActionComplete } from './turn';
-import { drawDeck, faceUp, handOf, play, playWithEvents, playing, reject } from './test/helpers';
+import { drawDeck, faceUp, handOf, play, playWithEvents, playing, reject } from './testing/helpers';
 import type { CardColour, GameState } from './types';
 
 const R: CardColour = 'rainbow';
