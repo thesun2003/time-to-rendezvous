@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { canPayRouteColour, type MapRoute } from "@app/engine";
 import { CAR, placeCars, trackHitPolygon, trackPath, type CarPlacement } from "@app/board/geometry";
-import { COLOUR_STYLE, inkFor, type ThemeTokens } from "@app/board/theme";
+import { CLAIM_STRIPE, COLOUR_STYLE, inkFor, type ThemeTokens } from "@app/board/theme";
 import type { MapEntry } from "@app/board/types";
 import { uiState } from "@app/client/uiState";
 import { drawSymbol } from "@app/GameObjects/symbols";
@@ -64,7 +64,7 @@ export default class MapTrack extends Phaser.GameObjects.Graphics {
             this.fillStyle(this.ownerColour ?? style.fill, 1).fillPoints(corners, true);
             this.lineStyle(outlined ? 2 : 1.5, outlined ? theme.cardOutline : theme.trackOutline, 1).strokePoints(corners, true, true);
             if (this.ownerColour !== null) {
-                this.fillStyle(0xffffff, 0.55).fillPoints(carCorners(car, CAR.length - 12, 4), true);
+                this.fillStyle(CLAIM_STRIPE.colour, CLAIM_STRIPE.alpha).fillPoints(carCorners(car, CAR.length - 12, 4), true);
             } else if (style.symbol) {
                 drawSymbol(this, style.symbol, car.x, car.y, 6, inkFor(style.fill), car.angle);
             }

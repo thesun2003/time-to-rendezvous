@@ -50,7 +50,8 @@ function distanceToPath(point: XY, path: XY[]): number {
 const isTwin = (a: MapRoute, b: MapRoute) => a.doubleOf === b.id || b.doubleOf === a.id;
 
 /** Everything wrong with how a map is laid out; empty when it is fine. */
-export function checkLayout({ pack, visuals }: MapEntry): string[] {
+export function checkLayout(entry: MapEntry): string[] {
+    const { pack, visuals } = entry;
     const problems: string[] = [];
     const cityIds = new Set(pack.cities.map((c) => c.id));
     const routeIds = new Set(pack.routes.map((r) => r.id));
@@ -63,7 +64,6 @@ export function checkLayout({ pack, visuals }: MapEntry): string[] {
     }
 
     const drawable = pack.routes.filter((r) => r.cities.every((c) => visuals.cities[c]));
-    const entry = { pack, visuals };
 
     for (const route of drawable) {
         const placed = placeCars(trackPath(entry, route), route.length);
@@ -80,7 +80,7 @@ export function checkLayout({ pack, visuals }: MapEntry): string[] {
         }
     }
 
-    const paths = drawable.map((route) => ({ route, path: routePath(visuals, route) }));
+    const paths = drawable.map((route) => ({ route, path: routePath(entry, route) }));
     const boxes = paths.map((p) => boxOf(p.path));
     for (let i = 0; i < paths.length; i++) {
         for (let j = i + 1; j < paths.length; j++) {

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { carsThatFit, placeCars, pointInPolygon, routePath, trackHitPolygon, trackOffset } from './geometry';
+import { carsThatFit, placeCars, pointInPolygon, routePath, trackHitPolygon, trackOffset, trackPath } from './geometry';
 import { fixture } from './testFixture';
 
 test('a straight 1-car route fits from 100 to 180 units', () => {
@@ -37,7 +37,7 @@ test('double tracks keep their side whatever the order in the pack', () => {
 test('duplicate points and a bend on a city give finite positions and angles', () => {
     const entry = fixture();
     entry.visuals.routes = { ad: { bend: [[100, 100], [100, 100], [130, 250]] } };
-    const path = routePath(entry.visuals, entry.pack.routes[3]);
+    const path = routePath(entry, entry.pack.routes[3]);
     for (const [x, y] of path) expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
     const result = placeCars(path, 4);
     if (!result.ok) throw new Error(result.error);
@@ -67,6 +67,37 @@ test('a double route uses the bend listed under either of its tracks', () => {
     const entry = fixture();
     entry.visuals.routes = { ab1: { bend: [[250, 40]] } };
     const [ab1, ab2] = entry.pack.routes;
-    expect(routePath(entry.visuals, ab2)).toEqual(routePath(entry.visuals, ab1));
-    expect(routePath(entry.visuals, ab2).length).toBeGreaterThan(2);
+    expect(routePath(entry, ab2)).toEqual(routePath(entry, ab1));
+    expect(routePath(entry, ab2).length).toBeGreaterThan(2);
+});
+
+/** The fixture with ab2 listing its cities the other way round (b, a), as the engine allows. */
+function reversedTwin() {
+    const entry = fixture();
+    entry.pack = { ...entry.pack, routes: entry.pack.routes.map((r) => (r.id === 'ab2' ? { ...r, cities: ['b', 'a'] as [string, string] } : r)) };
+    return entry;
+}
+
+test('double tracks whose cities are listed in opposite order still sit on opposite sides', () => {
+    const entry = reversedTwin();
+    const [ab1, ab2] = entry.pack.routes;
+    const y1 = trackPath(entry, ab1)[0][1];
+    const y2 = trackPath(entry, ab2)[0][1];
+    expect(Math.abs(y1 - y2)).toBeCloseTo(24);
+    const hit1 = trackHitPolygon(entry, ab1);
+    const hit2 = trackHitPolygon(entry, ab2);
+    expect(pointInPolygon([250, 95], hit1)).not.toBe(pointInPolygon([250, 95], hit2));
+    expect(pointInPolygon([250, 105], hit1)).not.toBe(pointInPolygon([250, 105], hit2));
+});
+
+test('a bend listed under one track is walked the same way by a twin listed in opposite order', () => {
+    const entry = reversedTwin();
+    entry.visuals.routes = { ab1: { bend: [[200, 40], [300, 160]] } };
+    const [ab1, ab2] = entry.pack.routes;
+    const forward = routePath(entry, ab1);
+    expect(routePath(entry, ab2)).toEqual(forward);
+    // The same bend listed under the reversed twin, in its own (b → a) order.
+    entry.visuals.routes = { ab2: { bend: [[300, 160], [200, 40]] } };
+    expect(routePath(entry, ab1)).toEqual(forward);
+    expect(routePath(entry, ab2)).toEqual(forward);
 });

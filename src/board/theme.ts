@@ -27,6 +27,8 @@ export const LOCOMOTIVE_GRADIENT: readonly number[] = [
 
 export const INK_DARK = 0x1E1E24;
 export const INK_LIGHT = 0xFFFFFF;
+/** The light stripe along a claimed car (same in both modes, over any player colour). */
+export const CLAIM_STRIPE = { colour: 0xFFFFFF, alpha: 0.55 } as const;
 
 /** Player train colours by seat. Kept apart from the card colours so a claimed route never looks open. */
 export const PLAYER_COLOURS: readonly number[] = [0x7C5CFF, 0x14B8A6, 0xFF7A59, 0x475569, 0xA3E635];

@@ -1,5 +1,5 @@
 import type { MapPack, MapRoute } from '@app/engine';
-import type { MapEntry, MapVisuals, XY } from './types';
+import type { MapEntry, XY } from './types';
 
 /** Car size and spacing in board units, the same on every map at this board scale. */
 export const CAR = {
@@ -56,12 +56,29 @@ function catmullRomSegment(p0: XY, p1: XY, p2: XY, p3: XY): XY[] {
     return out;
 }
 
-/** The centre line of a route: straight between its cities, or a smooth curve through its bend points. */
-export function routePath(visuals: MapVisuals, route: MapRoute): XY[] {
-    const from = visuals.cities[route.cities[0]].at;
-    const to = visuals.cities[route.cities[1]].at;
-    // The two tracks of a double route share one path, so a bend may be listed under either of them.
-    const bend = visuals.routes?.[route.id]?.bend ?? (route.doubleOf ? visuals.routes?.[route.doubleOf]?.bend : undefined);
+/** The twin of a double route that both tracks take their shared centre line from: the id that sorts first. */
+function pathOwner(pack: MapPack, route: MapRoute): MapRoute {
+    const twin = route.doubleOf === undefined ? undefined : pack.routes.find((r) => r.id === route.doubleOf);
+    return twin !== undefined && twin.id < route.id ? twin : route;
+}
+
+/**
+ * The centre line of a route: straight between its cities, or a smooth curve through its bend points.
+ * Both tracks of a double route get the same line, walked the same way (the cities of the twin whose id
+ * sorts first), so offsets put them on opposite sides even if the pack lists their cities in opposite order.
+ * A bend may be listed under either track, in the order of that track's cities.
+ */
+export function routePath(entry: MapEntry, route: MapRoute): XY[] {
+    const { visuals, pack } = entry;
+    const owner = pathOwner(pack, route);
+    const from = visuals.cities[owner.cities[0]].at;
+    const to = visuals.cities[owner.cities[1]].at;
+    let bend = visuals.routes?.[owner.id]?.bend;
+    if (bend === undefined && owner.doubleOf !== undefined) {
+        const twin = pack.routes.find((r) => r.id === owner.doubleOf);
+        const twinBend = visuals.routes?.[owner.doubleOf]?.bend;
+        if (twin !== undefined && twinBend !== undefined) bend = twin.cities[0] === owner.cities[0] ? twinBend : [...twinBend].reverse();
+    }
     const points = dropDuplicates([from, ...(bend ?? []), to]);
     if (points.length <= 2) return points;
     const n = points.length;
@@ -123,7 +140,7 @@ export function trackOffset(pack: MapPack, route: MapRoute): number {
 }
 
 export function trackPath(entry: MapEntry, route: MapRoute): XY[] {
-    return offsetPath(routePath(entry.visuals, route), trackOffset(entry.pack, route));
+    return offsetPath(routePath(entry, route), trackOffset(entry.pack, route));
 }
 
 type Spacing = { ok: true; start: number; gap: number } | { ok: false };
@@ -167,7 +184,7 @@ function band(path: XY[], from: number, to: number): XY[] {
 
 /** The tap area of one track. The two tracks of a double route meet down the middle and never overlap. */
 export function trackHitPolygon(entry: MapEntry, route: MapRoute): XY[] {
-    const centre = routePath(entry.visuals, route);
+    const centre = routePath(entry, route);
     const offset = trackOffset(entry.pack, route);
     if (offset === 0) return band(centre, -SINGLE_HIT_HALF_WIDTH, SINGLE_HIT_HALF_WIDTH);
     return band(centre, 0, Math.sign(offset) * DOUBLE_HIT_REACH);
