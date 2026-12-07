@@ -14,6 +14,7 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
         this.setSize(800, 220);
 
         this.textObject = new Phaser.GameObjects.Text(scene, 0, -120, '', { fontFamily: '"Press Start 2P"', fontSize: '36px' });
+        this.add(this.textObject);
         this.initDragging();
 
         const dispose = autorun(() => {
@@ -25,26 +26,32 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
 
     private initDragging() {
         const input = this.scene.input;
-        input.on('dragstart', (pointer: Phaser.Input.Pointer, card: ResourceCard) => {
+        const onDragStart = (pointer: Phaser.Input.Pointer, card: ResourceCard) => {
             const bounds = card.getBounds();
             card.deltaX = pointer.downX - bounds.x;
             card.deltaY = pointer.downY - bounds.y;
             uiState.setDraggedCardColour(card.colour);
-        });
-        input.on('drag', (_pointer: Phaser.Input.Pointer, card: ResourceCard, dragX: number, dragY: number) => {
+        };
+        const onDrag = (_pointer: Phaser.Input.Pointer, card: ResourceCard, dragX: number, dragY: number) => {
             card.x = dragX + card.deltaX + 20;
             card.y = dragY + card.deltaY + 20;
-        });
-        input.on('dragend', (_pointer: Phaser.Input.Pointer, card: ResourceCard) => {
+        };
+        const onDragEnd = (_pointer: Phaser.Input.Pointer, card: ResourceCard) => {
             card.x = card.input!.dragStartX;
             card.y = card.input!.dragStartY;
             uiState.setDraggedCardColour(null);
+        };
+        input.on('dragstart', onDragStart).on('drag', onDrag).on('dragend', onDragEnd);
+        // These listeners are scene-wide, so remove them when this hand goes away.
+        this.once(Phaser.GameObjects.Events.DESTROY, () => {
+            input.off('dragstart', onDragStart).off('drag', onDrag).off('dragend', onDragEnd);
         });
     }
 
     private render(playerId: string, hand: Hand | null) {
+        this.remove(this.textObject);
         this.removeAll(true);
-        this.textObject = new Phaser.GameObjects.Text(this.scene, 0, -120, `${playerId}'s hand`, { fontFamily: '"Press Start 2P"', fontSize: '36px' });
+        this.textObject.setText(`${playerId}'s hand`);
         const colours = hand ? CARD_COLOURS.flatMap((c) => Array(hand[c]).fill(c)) : [];
         colours.forEach((colour, index) => {
             const card = new ResourceCard(this.scene, index * 150, 50, colour);

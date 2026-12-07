@@ -60,7 +60,7 @@ test('everyone stuck: stalemate ends and scores the game', () => {
 test('commands after the game ends are rejected', () => {
     let s: GameState = { ...barren(), deck: ['red'] };
     s = play(play(s, drawDeck('p1')), endTurn('p1'));
-    for (const c of [drawDeck('p1'), endTurn('p2'), claim('p1', 'ab1', { colour: 'red', colourCount: 2, rainbowCount: 0 }), keep('p1', [])]) {
+    for (const c of [drawDeck('p1'), endTurn('p2'), claim('p1', 'ab1', { colour: 'red', colourCount: 2, rainbowCount: 0 }), keep('p1', []), faceUp('p1', 0), drawTickets('p1')]) {
         expect(reject(s, c)).toBe('gameOver');
     }
 });

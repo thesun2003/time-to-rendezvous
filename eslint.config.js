@@ -10,7 +10,21 @@ export default tseslint.config(
         files: ['**/*.ts'],
         languageOptions: { globals: globals.browser },
     },
-    // The rules engine must stay pure: no Phaser, no MobX, nothing from outside src/engine
+    // The rules engine must stay pure and deterministic: no Phaser, MobX, browser APIs,
+    // randomness or clock, and nothing imported from outside src/engine.
+    {
+        files: ['src/engine/**/*.ts'],
+        rules: {
+            'no-restricted-globals': ['error', 'window', 'document', 'navigator', 'localStorage', 'sessionStorage'],
+            'no-restricted-properties': ['error',
+                { object: 'Math', property: 'random', message: 'Use the seeded RNG in rng.ts.' },
+                { object: 'Date', property: 'now', message: 'The engine must not depend on the clock.' },
+            ],
+            'no-restricted-syntax': ['error',
+                { selector: "NewExpression[callee.name='Date']", message: 'The engine must not depend on the clock.' },
+            ],
+        },
+    },
     {
         files: ['src/engine/*.ts'],
         rules: {
@@ -18,7 +32,8 @@ export default tseslint.config(
         },
     },
     {
-        files: ['src/engine/testing/**/*.ts'],
+        // Files one folder down (e.g. testing/) may import from the engine root, but not beyond it.
+        files: ['src/engine/*/**/*.ts'],
         rules: {
             'no-restricted-imports': ['error', { patterns: ['phaser', 'phaser/*', 'mobx', 'mobx/*', '@app/*', '../../*'] }],
         },

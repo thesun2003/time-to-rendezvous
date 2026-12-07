@@ -13,8 +13,14 @@ export default class Button extends Phaser.GameObjects.Text {
             .on('pointerout', () => this.setStyle({ fill: '#FFF' }));
     }
 
-    /** Dims the button when its action is not allowed right now. */
+    /** Dims and disables the button when its action is not allowed right now. */
     setEnabled(enabled: boolean): this {
+        if (enabled) {
+            this.setInteractive({ useHandCursor: true });
+        } else {
+            this.disableInteractive();
+            this.setStyle({ fill: '#FFF' });
+        }
         return this.setAlpha(enabled ? 1 : 0.4);
     }
 }

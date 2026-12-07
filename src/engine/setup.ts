@@ -10,12 +10,13 @@ import { CARD_COLOURS, type CardColour, type GameConfig, type GameEvent } from '
 export function setupGame(config: GameConfig): GameEvent[] {
     const settings = resolveSettings(config.map, config.settings);
     const { playerIds } = config;
+    const errors: string[] = [];
     if (playerIds.length < settings.minPlayers || playerIds.length > settings.maxPlayers) {
-        throw new Error(`need ${settings.minPlayers}–${settings.maxPlayers} players, got ${playerIds.length}`);
+        errors.push(`need ${settings.minPlayers}–${settings.maxPlayers} players, got ${playerIds.length}`);
     }
-    if (new Set(playerIds).size !== playerIds.length) throw new Error('duplicate player ids');
-    const { errors } = validateMap(config.map, settings, playerIds.length);
-    if (errors.length > 0) throw new Error(`invalid map ${config.map.id}:\n${errors.join('\n')}`);
+    if (new Set(playerIds).size !== playerIds.length) errors.push('duplicate player ids');
+    errors.push(...validateMap(config.map, settings, playerIds.length).errors.map((e) => `map ${config.map.id}: ${e}`));
+    if (errors.length > 0) throw new Error(`invalid game config:\n${errors.join('\n')}`);
 
     let rng = config.seed | 0;
     let deck: CardColour[];

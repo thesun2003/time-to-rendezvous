@@ -46,6 +46,18 @@ function checkInvariants(state: GameState, allEvents: GameEvent[], batch: GameEv
         }
     }
 
+    // Hands: an opponent never receives the colours of cards dealt to or drawn by another player.
+    for (const viewer of state.players) {
+        const view = viewFor(state, viewer.id);
+        expect(view.me?.hand).toEqual(viewer.hand);
+        for (const p of view.players) expect(p).not.toHaveProperty('hand');
+        for (const e of batch) {
+            const seen = redactEvent(e, viewer.id);
+            if (e.type === 'DeckCardDrawn' && e.playerId !== viewer.id) expect(seen).toMatchObject({ colour: null });
+            if (e.type === 'HandDealt' && e.playerId !== viewer.id) expect(seen).toMatchObject({ cards: null });
+        }
+    }
+
     if (state.phase === 'playing' && state.players.every((p) => p.pendingTickets === null)) {
         expect(legalCommands(state, state.players[state.active].id).length).toBeGreaterThan(0);
     }

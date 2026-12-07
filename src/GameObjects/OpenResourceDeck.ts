@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { autorun } from "mobx";
 import type { CardColour } from "@app/engine";
-import { session } from "@app/client/session";
+import { act, session } from "@app/client/session";
 import ResourceCard from "@app/GameObjects/ResourceCard";
 
 /** The face-up row. Clicking a card takes it. */
@@ -20,7 +20,8 @@ export default class OpenResourceDeck extends Phaser.GameObjects.Container {
             if (colour === null) return;
             const card = new ResourceCard(this.scene, 0, slot * 150, colour)
                 .setAngle(90)
-                .on('pointerup', () => session.dispatch({ type: 'DrawFaceUpCard', playerId: session.activePlayerId, slot }));
+                // Act after Phaser finishes handling this click: the move re-renders the row, destroying this card.
+                .on('pointerup', () => queueMicrotask(() => act({ type: 'DrawFaceUpCard', playerId: session.activePlayerId, slot })));
             this.add(card);
         });
     }

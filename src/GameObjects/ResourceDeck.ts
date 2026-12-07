@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { autorun } from "mobx";
-import { session } from "@app/client/session";
+import { act, session } from "@app/client/session";
 
 /** The face-down draw pile. Clicking it draws the top card. */
 export default class ResourceDeck extends Phaser.GameObjects.Container {
@@ -17,7 +17,7 @@ export default class ResourceDeck extends Phaser.GameObjects.Container {
             .setInteractive()
             .on('pointerover', () => this.backCard.setDisplaySize(145, 220))
             .on('pointerout', () => this.backCard.setDisplaySize(132, 200))
-            .on('pointerup', () => session.dispatch({ type: 'DrawDeckCard', playerId: session.activePlayerId }));
+            .on('pointerup', () => act({ type: 'DrawDeckCard', playerId: session.activePlayerId }));
         this.textObject = new Phaser.GameObjects.Text(scene, 140, -25, '', { fontFamily: '"Press Start 2P"', fontSize: '36px' });
         this.add([this.backCard, this.textObject]);
 

@@ -23,6 +23,8 @@ test.each<[string, (m: MapPack) => void, RegExp]>([
     ['duplicate ticket id', (m) => { m.tickets[1].id = m.tickets[0].id; }, /duplicate/],
     ['doubleOf not mutual', (m) => { delete m.routes.find((r) => r.id === 'ab2')!.doubleOf; }, /doubleOf/],
     ['doubleOf joins different cities', (m) => { m.routes.find((r) => r.id === 'ab2')!.cities = ['a', 'c']; }, /doubleOf/],
+    ['doubleOf names itself', (m) => { const r = m.routes.find((x) => x.id === 'bc')!; r.doubleOf = 'bc'; }, /doubleOf/],
+    ['route joins a city to itself', (m) => { m.routes.find((x) => x.id === 'bc')!.cities = ['b', 'b']; }, /same city/],
     ['length without points', (m) => { m.routes[0].length = 9; }, /no points for length 9/],
     ['not enough tickets', (m) => { m.tickets = m.tickets.slice(0, 2); }, /tickets/],
 ])('%s', (_, mutate, message) => {

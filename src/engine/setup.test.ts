@@ -85,3 +85,19 @@ test('player count outside settings throws', () => {
     expect(() => setupGame({ map: tinyMap, playerIds: ['p1'], seed: 1 })).toThrow();
     expect(() => setupGame({ map: tinyMap, playerIds: ['p1', 'p1'], seed: 1 })).toThrow(/duplicate/);
 });
+
+test('every config error is listed at once', () => {
+    const bad = structuredClone(tinyMap);
+    bad.routes[0].length = 9;
+    bad.routes[2].cities = ['b', 'zz'];
+    let message = '';
+    try {
+        setupGame({ map: bad, playerIds: ['p1', 'p1', 'p2', 'p3', 'p4', 'p5'], seed: 1 });
+    } catch (e) {
+        message = (e as Error).message;
+    }
+    expect(message).toMatch(/need 2–5 players, got 6/);
+    expect(message).toMatch(/duplicate player ids/);
+    expect(message).toMatch(/no points for length 9/);
+    expect(message).toMatch(/missing city zz/);
+});

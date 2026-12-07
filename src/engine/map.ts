@@ -19,12 +19,13 @@ export function validateMap(map: MapPack, settings: GameSettings, playerCount: n
 
     for (const route of map.routes) {
         for (const c of route.cities) if (!cityIds.has(c)) errors.push(`route ${route.id} names missing city ${c}`);
+        if (route.cities[0] === route.cities[1]) errors.push(`route ${route.id} joins the same city to itself`);
         if (settings.routePoints[route.length] === undefined) errors.push(`route ${route.id}: no points for length ${route.length}`);
         if (route.colour !== 'grey' && !(settings.deck[route.colour] > 0)) errors.push(`route ${route.id}: colour ${route.colour} is not in the deck`);
         if (route.doubleOf !== undefined) {
             const twin = map.routes.find((r) => r.id === route.doubleOf);
             const sameCities = twin !== undefined && [...twin.cities].sort().join() === [...route.cities].sort().join();
-            if (!twin || twin.doubleOf !== route.id || !sameCities) {
+            if (!twin || twin === route || twin.doubleOf !== route.id || !sameCities) {
                 errors.push(`route ${route.id}: doubleOf ${route.doubleOf} must be mutual and join the same cities`);
             }
         }

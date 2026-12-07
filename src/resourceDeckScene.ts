@@ -1,7 +1,8 @@
 import Phaser from "phaser";
 import { autorun, type IReactionDisposer } from "mobx";
 import { CARD_COLOURS } from "@app/engine";
-import { session } from "@app/client/session";
+import { act, session } from "@app/client/session";
+import { uiState } from "@app/client/uiState";
 import ResourceDeck from "@app/GameObjects/ResourceDeck";
 import OpenResourceDeck from "@app/GameObjects/OpenResourceDeck";
 import PlayerResourceDeck from "@app/GameObjects/PlayerResourceDeck";
@@ -33,14 +34,23 @@ export default class ResourceDeckScene extends Phaser.Scene {
         this.add.existing(new PlayerResourceDeck(this));
 
         const finishTurn = new Button(this, 200, 100, 'Finish turn',
-            () => session.dispatch({ type: 'EndTurn', playerId: session.activePlayerId }));
+            () => act({ type: 'EndTurn', playerId: session.activePlayerId }));
         this.add.existing(finishTurn);
 
         const gameOverText = this.add.text(960, 540, '', { fontFamily: '"Press Start 2P"', fontSize: '48px', align: 'center' })
             .setOrigin(0.5)
             .setVisible(false);
 
+        const messageText = this.add.text(960, 40, '', { fontFamily: '"Press Start 2P"', fontSize: '28px', color: '#ffb3b3' })
+            .setOrigin(0.5, 0);
+        let clearMessage: Phaser.Time.TimerEvent | null = null;
+
         this.disposers.push(
+            autorun(() => {
+                messageText.setText(uiState.message ?? '');
+                clearMessage?.remove();
+                clearMessage = uiState.message === null ? null : this.time.delayedCall(2500, () => uiState.showMessage(null));
+            }),
             autorun(() => finishTurn.setEnabled(session.can({ type: 'EndTurn', playerId: session.activePlayerId }))),
             autorun(() => {
                 const { result } = session.state;
@@ -50,6 +60,6 @@ export default class ResourceDeckScene extends Phaser.Scene {
                 gameOverText.setText(`Game over (${result.reason})\n${scores}`);
             }),
         );
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposers.forEach((dispose) => dispose()));
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposers.splice(0).forEach((dispose) => dispose()));
     }
 }
