@@ -3,6 +3,14 @@ import { rejection } from './rejection';
 import type { Command, DecideResult, GameState } from './types';
 
 type KeepTickets = Extract<Command, { type: 'KeepTickets' }>;
+type DrawTickets = Extract<Command, { type: 'DrawTickets' }>;
+
+export function decideDrawTickets(state: GameState, cmd: DrawTickets): DecideResult {
+    if (state.ticketDeck.length === 0) return rejection('ticketDeckEmpty', 'there are no destination tickets left');
+    const em = new Emitter(state);
+    em.emit({ type: 'TicketsDrawn', playerId: cmd.playerId, ticketIds: state.ticketDeck.slice(0, state.settings.ticketsDrawn) });
+    return { ok: true, events: em.events };
+}
 
 export function decideKeepTickets(state: GameState, cmd: KeepTickets): DecideResult {
     const player = state.players.find((p) => p.id === cmd.playerId);

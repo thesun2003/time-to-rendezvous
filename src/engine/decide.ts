@@ -1,7 +1,7 @@
 import { decideDrawDeckCard, decideDrawFaceUpCard } from './cards';
 import { rejection } from './rejection';
 import { decideClaimRoute } from './routes';
-import { decideKeepTickets } from './tickets';
+import { decideDrawTickets, decideKeepTickets } from './tickets';
 import { decideEndTurn, isActionComplete } from './turn';
 import type { Command, DecideResult, GameState } from './types';
 
@@ -13,6 +13,10 @@ export function decide(state: GameState, command: Command): DecideResult {
         return decideKeepTickets(state, command);
     }
 
+    const choosing = state.players.find((p) => p.pendingTickets !== null);
+    if (choosing && command.playerId !== choosing.id) return rejection('invalidPhase', `${choosing.id} is choosing tickets`);
+    if (command.type === 'KeepTickets') return decideKeepTickets(state, command);
+
     const active = state.players[state.active];
     if (command.playerId !== active.id) return rejection('notYourTurn', `it is ${active.id}'s turn`);
 
@@ -22,7 +26,7 @@ export function decide(state: GameState, command: Command): DecideResult {
         return rejection('actionAlreadyTaken', 'you have already taken your action this turn');
     }
 
-    if (command.type === 'ClaimRoute' && turn.kind !== 'none') {
+    if ((command.type === 'ClaimRoute' || command.type === 'DrawTickets') && turn.kind !== 'none') {
         return rejection('actionAlreadyTaken', 'you have already taken your action this turn');
     }
 
@@ -33,9 +37,9 @@ export function decide(state: GameState, command: Command): DecideResult {
             return decideDrawFaceUpCard(state, command);
         case 'ClaimRoute':
             return decideClaimRoute(state, command);
+        case 'DrawTickets':
+            return decideDrawTickets(state, command);
         case 'EndTurn':
             return decideEndTurn(state, command);
-        default:
-            return rejection('invalidPhase', `${command.type} is not supported yet`);
     }
 }
