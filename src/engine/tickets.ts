@@ -1,5 +1,6 @@
 import { Emitter } from './emitter';
 import { rejection } from './rejection';
+import { settle } from './turn';
 import type { Command, DecideResult, GameState } from './types';
 
 type KeepTickets = Extract<Command, { type: 'KeepTickets' }>;
@@ -33,6 +34,7 @@ export function decideKeepTickets(state: GameState, cmd: KeepTickets): DecideRes
     });
     if (state.phase === 'initialTickets' && em.state.players.every((p) => p.pendingTickets === null)) {
         em.emit({ type: 'PlayStarted', firstPlayerId: em.state.players[0].id });
+        settle(em);
     }
     return { ok: true, events: em.events };
 }

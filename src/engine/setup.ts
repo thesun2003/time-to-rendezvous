@@ -2,6 +2,7 @@ import { refillFaceUp } from './cards';
 import { Emitter } from './emitter';
 import { validateMap } from './map';
 import { shuffle } from './rng';
+import { settle } from './turn';
 import { resolveSettings } from './settings';
 import { CARD_COLOURS, type CardColour, type GameConfig, type GameEvent } from './types';
 
@@ -43,6 +44,7 @@ export function setupGame(config: GameConfig): GameEvent[] {
         }
     } else {
         em.emit({ type: 'PlayStarted', firstPlayerId: playerIds[0] });
+        settle(em);
     }
     return em.events;
 }

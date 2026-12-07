@@ -2,7 +2,7 @@
 import { decide } from '../decide';
 import { evolve, foldEvents } from '../evolve';
 import { setupGame } from '../setup';
-import type { CardColour, Command, GameConfig, GameState, Hand, PlayerId, RejectionCode } from '../types';
+import { CARD_COLOURS, type CardColour, type Command, type GameConfig, type GameState, type Hand, type PlayerId, type RejectionCode } from '../types';
 import { tinyMap } from './maps';
 
 export function newGame(opts: Partial<GameConfig> = {}): GameState {
@@ -46,3 +46,19 @@ export const claim = (
     playerId: PlayerId, routeId: string,
     payment: { colour: CardColour; colourCount: number; rainbowCount: number },
 ): Command => ({ type: 'ClaimRoute', playerId, routeId, ...payment });
+
+/** Replaces a player's hand with exactly the given cards. */
+export function withHand(state: GameState, playerId: PlayerId, cards: Partial<Hand>): GameState {
+    const hand = { ...(Object.fromEntries(CARD_COLOURS.map((c) => [c, 0])) as Hand), ...cards };
+    return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, hand } : p)) };
+}
+
+/** A started game where nothing can be drawn and every hand is empty; adjust from there. */
+export function barren(opts: Partial<GameConfig> = {}): GameState {
+    const s = playing(opts);
+    const empty = Object.fromEntries(CARD_COLOURS.map((c) => [c, 0])) as Hand;
+    return {
+        ...s, deck: [], discard: [], faceUp: s.faceUp.map(() => null), ticketDeck: [],
+        players: s.players.map((p) => ({ ...p, hand: { ...empty } })),
+    };
+}

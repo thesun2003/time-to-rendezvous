@@ -132,12 +132,18 @@ export function evolve(state: GameState | null, event: GameEvent): GameState {
             };
         }
         case 'TurnEnded':
+        case 'TurnSkipped':
             return {
                 ...state,
                 active: state.players.findIndex((p) => p.id === event.nextPlayerId),
                 turn: { kind: 'none', draws: 0, rainbowTaken: false },
-                consecutiveSkips: 0,
+                consecutiveSkips: event.type === 'TurnSkipped' ? state.consecutiveSkips + 1 : 0,
+                finalTurnsLeft: state.finalTurnsLeft === null ? null : state.finalTurnsLeft - 1,
             };
+        case 'FinalRoundStarted':
+            return { ...state, finalTurnsLeft: event.turnsLeft, finalTriggeredBy: event.triggeredBy };
+        case 'GameEnded':
+            return { ...state, phase: 'gameOver', result: event };
         case 'PlayStarted':
             return { ...state, phase: 'playing', active: state.players.findIndex((p) => p.id === event.firstPlayerId) };
         default:

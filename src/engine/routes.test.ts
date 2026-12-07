@@ -1,15 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { canPayRouteColour, routeById } from './routes';
 import { isActionComplete } from './turn';
-import { claim, drawDeck, handOf, play, playing, reject } from './test/helpers';
+import { claim, drawDeck, handOf, play, playing, reject, withHand } from './test/helpers';
 import { tinyMap } from './test/maps';
-import { CARD_COLOURS, type GameState, type Hand, type PlayerId } from './types';
-
-/** Replaces a player's hand with exactly the given cards. */
-function withHand(state: GameState, playerId: PlayerId, cards: Partial<Hand>): GameState {
-    const hand = { ...(Object.fromEntries(CARD_COLOURS.map((c) => [c, 0])) as Hand), ...cards };
-    return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, hand } : p)) };
-}
+import type { GameState } from './types';
 
 const fourPlayers = () => playing({ playerIds: ['p1', 'p2', 'p3', 'p4'] });
 
