@@ -22,6 +22,10 @@ function updatePlayer(state: GameState, playerId: string, update: (p: PlayerStat
     return state.players.map((p) => (p.id === playerId ? update(p) : p));
 }
 
+function addToHand(state: GameState, playerId: string, colour: CardColour): PlayerState[] {
+    return updatePlayer(state, playerId, (p) => ({ ...p, hand: { ...p.hand, [colour]: p.hand[colour] + 1 } }));
+}
+
 /** Applies one event. Pure: never mutates `state`. Only `GameStarted` may be applied to `null`. */
 export function evolve(state: GameState | null, event: GameEvent): GameState {
     if (event.type === 'GameStarted') {
@@ -79,6 +83,40 @@ export function evolve(state: GameState | null, event: GameEvent): GameState {
                 ...state,
                 ticketDeck: [...state.ticketDeck, ...event.returned],
                 players: updatePlayer(state, event.playerId, (p) => ({ ...p, tickets: [...p.tickets, ...event.kept], pendingTickets: null })),
+            };
+        case 'DeckCardDrawn':
+            return {
+                ...state,
+                deck: takeFromTop(state.deck, [event.colour]),
+                players: addToHand(state, event.playerId, event.colour),
+                turn: { ...state.turn, kind: 'drawing', draws: state.turn.draws + 1 },
+            };
+        case 'FaceUpCardTaken': {
+            if (state.faceUp[event.slot] !== event.colour) throw new Error(`face-up slot ${event.slot} does not hold ${event.colour}`);
+            const faceUp = [...state.faceUp];
+            faceUp[event.slot] = null;
+            return {
+                ...state,
+                faceUp,
+                players: addToHand(state, event.playerId, event.colour),
+                turn: {
+                    kind: 'drawing',
+                    draws: state.turn.draws + 1,
+                    rainbowTaken: state.turn.rainbowTaken || event.colour === 'rainbow',
+                },
+            };
+        }
+        case 'FaceUpRowReset': {
+            const current = state.faceUp.filter((c) => c !== null);
+            if (current.join() !== event.discarded.join()) throw new Error('FaceUpRowReset does not match the face-up row');
+            return { ...state, faceUp: state.faceUp.map(() => null), discard: [...state.discard, ...event.discarded] };
+        }
+        case 'TurnEnded':
+            return {
+                ...state,
+                active: state.players.findIndex((p) => p.id === event.nextPlayerId),
+                turn: { kind: 'none', draws: 0, rainbowTaken: false },
+                consecutiveSkips: 0,
             };
         case 'PlayStarted':
             return { ...state, phase: 'playing', active: state.players.findIndex((p) => p.id === event.firstPlayerId) };
