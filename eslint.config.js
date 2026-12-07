@@ -10,6 +10,10 @@ export default tseslint.config(
         files: ['**/*.ts'],
         languageOptions: { globals: globals.browser },
     },
+    {
+        files: ['scripts/**/*.ts'],
+        languageOptions: { globals: globals.node },
+    },
     // The rules engine must stay pure and deterministic: no Phaser, MobX, browser APIs,
     // randomness or clock, and nothing imported from outside src/engine.
     {
