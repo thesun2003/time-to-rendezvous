@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { autorun } from "mobx";
 import type { Hand } from "@app/engine";
-import { handStacks } from "@app/board/hand";
+import { handStacks, showsCount } from "@app/board/hand";
 import { session } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
 import ResourceCard from "@app/GameObjects/ResourceCard";
@@ -69,7 +69,7 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
             const by = y - (CARD_HEIGHT * SCALE) / 2 + 6;
             // Cards first so badges stay on top of every stack.
             this.addAt(card, 1);
-            this.add(countBadge(this.scene, bx, by, count, theme));
+            if (showsCount(count)) this.add(countBadge(this.scene, bx, by, count, theme));
         });
     }
 }

@@ -23,6 +23,26 @@ test('labels meet WCAG AA on land in both modes', () => {
     }
 });
 
+// Contrast of each map layer against the land. Raised on request: light mode ~27% and dark mode ~12.5%
+// above the first palette (light 1.13 / 1.12 / 1.28 / 1.20, dark 1.20 / 1.10 / 1.39 / 1.20 / 1.27).
+const MAP_CONTRAST: Record<'light' | 'dark', Partial<Record<keyof typeof THEMES.light, number>>> = {
+    light: { sea: 1.44, nearbyLand: 1.43, landOutline: 1.63, border: 1.52 },
+    dark: { sea: 1.35, nearbyLand: 1.24, landOutline: 1.56, border: 1.35, trackOutline: 1.43 },
+};
+
+test('map layers stand out from the land enough to read at a glance', () => {
+    for (const m of ['light', 'dark'] as const) {
+        for (const [token, floor] of Object.entries(MAP_CONTRAST[m])) {
+            const colour = THEMES[m][token as keyof typeof THEMES.light] as number;
+            expect(contrastRatio(THEMES[m].land, colour), `${m} ${token}`).toBeGreaterThanOrEqual(floor);
+        }
+    }
+});
+
+test('lakes are drawn in the sea colour', () => {
+    for (const m of ['light', 'dark'] as const) expect(THEMES[m].water).toBe(THEMES[m].sea);
+});
+
 test('player colours are five, distinct, and none equals a card fill', () => {
     expect(PLAYER_COLOURS).toHaveLength(5);
     expect(new Set(PLAYER_COLOURS).size).toBe(5);
