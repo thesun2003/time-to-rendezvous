@@ -1,9 +1,7 @@
 import { expect, test } from 'vitest';
-import { decide } from './decide';
-import { evolve, foldEvents } from './evolve';
+import { foldEvents } from './evolve';
 import { legalCommands } from './legal';
-import { nextRandom } from './rng';
-import { setupGame } from './setup';
+import { playRandomGame } from './testing/randomGame';
 import { tinyMap } from './testing/maps';
 import { redactEvent, viewFor } from './view';
 import type { GameEvent, GameSettings, GameState } from './types';
@@ -68,27 +66,17 @@ function checkInvariants(state: GameState, allEvents: GameEvent[], batch: GameEv
 test('random games always finish without breaking the rules', () => {
     for (let seed = 1; seed <= 200; seed++) {
         const playerIds = ['p1', 'p2', 'p3', 'p4'].slice(0, 2 + (seed % 3));
-        const events = setupGame({ map: tinyMap, playerIds, seed, settings });
-        let state = foldEvents(events);
-        checkInvariants(state, events, events, true);
-
-        let rng = seed * 7919;
-        let commands = 0;
-        while (state.phase !== 'gameOver') {
-            expect(commands++, `seed ${seed} did not finish`).toBeLessThan(MAX_COMMANDS);
-            const actor = state.players.find((p) => p.pendingTickets !== null) ?? state.players[state.active];
-            const options = legalCommands(state, actor.id);
-            expect(options.length, `seed ${seed}: ${actor.id} has no legal command`).toBeGreaterThan(0);
-            let pick: number;
-            [pick, rng] = nextRandom(rng);
-            const command = options[Math.floor(pick * options.length)];
-            const result = decide(state, command);
-            if (!result.ok) throw new Error(`seed ${seed}: legal command rejected: ${result.code}`);
-            state = result.events.reduce(evolve, state);
-            events.push(...result.events);
-            checkInvariants(state, events, result.events, commands % 25 === 0);
-        }
-        checkInvariants(state, events, [], true);
-        expect(state.result?.breakdown).toHaveLength(playerIds.length);
+        let steps = 0;
+        let lastEvents: GameEvent[] = [];
+        const final = playRandomGame({ map: tinyMap, playerIds, seed, settings }, seed * 7919, {
+            maxCommands: MAX_COMMANDS,
+            onStep: (state, allEvents, batch) => {
+                lastEvents = allEvents;
+                checkInvariants(state, allEvents, batch, steps === 0 || steps % 25 === 0);
+                steps++;
+            },
+        });
+        checkInvariants(final, lastEvents, [], true);
+        expect(final.result?.breakdown).toHaveLength(playerIds.length);
     }
 });

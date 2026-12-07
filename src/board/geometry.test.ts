@@ -62,3 +62,11 @@ test('a single track is tappable 1.6 car widths wide', () => {
     expect(pointInPolygon([386, 250], hit)).toBe(true);
     expect(pointInPolygon([416, 250], hit)).toBe(false);
 });
+
+test('a double route uses the bend listed under either of its tracks', () => {
+    const entry = fixture();
+    entry.visuals.routes = { ab1: { bend: [[250, 40]] } };
+    const [ab1, ab2] = entry.pack.routes;
+    expect(routePath(entry.visuals, ab2)).toEqual(routePath(entry.visuals, ab1));
+    expect(routePath(entry.visuals, ab2).length).toBeGreaterThan(2);
+});

@@ -60,7 +60,9 @@ function catmullRomSegment(p0: XY, p1: XY, p2: XY, p3: XY): XY[] {
 export function routePath(visuals: MapVisuals, route: MapRoute): XY[] {
     const from = visuals.cities[route.cities[0]].at;
     const to = visuals.cities[route.cities[1]].at;
-    const points = dropDuplicates([from, ...(visuals.routes?.[route.id]?.bend ?? []), to]);
+    // The two tracks of a double route share one path, so a bend may be listed under either of them.
+    const bend = visuals.routes?.[route.id]?.bend ?? (route.doubleOf ? visuals.routes?.[route.doubleOf]?.bend : undefined);
+    const points = dropDuplicates([from, ...(bend ?? []), to]);
     if (points.length <= 2) return points;
     const n = points.length;
     const first: XY = [2 * points[0][0] - points[1][0], 2 * points[0][1] - points[1][1]];
