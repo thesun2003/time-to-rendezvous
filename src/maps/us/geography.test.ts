@@ -24,8 +24,8 @@ test('the lower 48 is there and simplified', () => {
 
 test('Denver projects near the middle of the board', () => {
     const [x, y] = projectUS(-104.99, 39.74);
-    expect(x).toBeGreaterThan(800);
-    expect(x).toBeLessThan(1300);
+    expect(x).toBeGreaterThan(1066);
+    expect(x).toBeLessThan(1566);
     expect(y).toBeGreaterThan(500);
     expect(y).toBeLessThan(900);
 });
@@ -38,4 +38,12 @@ test('the corners of the lower 48 stay inside the board margin', () => {
         expect(y).toBeGreaterThanOrEqual(60 - 1);
         expect(y).toBeLessThanOrEqual(US_BOARD.height - 60 + 1);
     }
+});
+
+test('the board is wider than the lower 48 needs, with wide sea margins left and right', () => {
+    const [west] = projectUS(-124.73, 48.38); // Cape Flattery
+    const [east] = projectUS(-66.95, 44.81); // West Quoddy Head
+    expect(US_BOARD.width / US_BOARD.height).toBeGreaterThan(1.95);
+    expect(west).toBeGreaterThan(300);
+    expect(US_BOARD.width - east).toBeGreaterThan(300);
 });

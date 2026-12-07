@@ -1,6 +1,11 @@
 import type { XY } from '@app/board/types';
 
-export const US_BOARD = { width: 2400, height: 1500 } as const;
+/**
+ * The lower 48 is fitted into FIT; the board is wider so it fills a wide map view with sea and
+ * neighbouring land instead of empty padding. Changing FIT changes every route length.
+ */
+const FIT = { width: 2400, height: 1500 } as const;
+export const US_BOARD = { width: 2932, height: 1500 } as const;
 const MARGIN = 60;
 
 const rad = Math.PI / 180;
@@ -38,7 +43,7 @@ const minX = Math.min(...samples.map((p) => p[0]));
 const maxX = Math.max(...samples.map((p) => p[0]));
 const minY = Math.min(...samples.map((p) => p[1]));
 const maxY = Math.max(...samples.map((p) => p[1]));
-const scale = Math.min((US_BOARD.width - 2 * MARGIN) / (maxX - minX), (US_BOARD.height - 2 * MARGIN) / (maxY - minY));
+const scale = Math.min((FIT.width - 2 * MARGIN) / (maxX - minX), (FIT.height - 2 * MARGIN) / (maxY - minY));
 const offsetX = (US_BOARD.width - (maxX - minX) * scale) / 2;
 const offsetY = (US_BOARD.height - (maxY - minY) * scale) / 2;
 
