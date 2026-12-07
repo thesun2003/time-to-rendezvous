@@ -111,6 +111,26 @@ export function evolve(state: GameState | null, event: GameEvent): GameState {
             if (current.join() !== event.discarded.join()) throw new Error('FaceUpRowReset does not match the face-up row');
             return { ...state, faceUp: state.faceUp.map(() => null), discard: [...state.discard, ...event.discarded] };
         }
+        case 'RouteClaimed': {
+            const route = state.map.routes.find((r) => r.id === event.routeId);
+            if (!route) throw new Error(`unknown route ${event.routeId}`);
+            const paid: CardColour[] = [
+                ...Array<CardColour>(event.colourCount).fill(event.colour),
+                ...Array<CardColour>(event.rainbowCount).fill('rainbow'),
+            ];
+            return {
+                ...state,
+                discard: [...state.discard, ...paid],
+                claims: { ...state.claims, [route.id]: event.playerId },
+                players: updatePlayer(state, event.playerId, (p) => {
+                    const hand = { ...p.hand };
+                    for (const c of paid) hand[c] -= 1;
+                    if (Object.values(hand).some((n) => n < 0)) throw new Error(`${p.id} paid cards they do not hold`);
+                    return { ...p, hand, trains: p.trains - route.length, score: p.score + event.points };
+                }),
+                turn: { ...state.turn, kind: 'claimed' },
+            };
+        }
         case 'TurnEnded':
             return {
                 ...state,

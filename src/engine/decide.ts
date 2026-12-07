@@ -1,5 +1,6 @@
 import { decideDrawDeckCard, decideDrawFaceUpCard } from './cards';
 import { rejection } from './rejection';
+import { decideClaimRoute } from './routes';
 import { decideKeepTickets } from './tickets';
 import { decideEndTurn, isActionComplete } from './turn';
 import type { Command, DecideResult, GameState } from './types';
@@ -21,11 +22,17 @@ export function decide(state: GameState, command: Command): DecideResult {
         return rejection('actionAlreadyTaken', 'you have already taken your action this turn');
     }
 
+    if (command.type === 'ClaimRoute' && turn.kind !== 'none') {
+        return rejection('actionAlreadyTaken', 'you have already taken your action this turn');
+    }
+
     switch (command.type) {
         case 'DrawDeckCard':
             return decideDrawDeckCard(state, command);
         case 'DrawFaceUpCard':
             return decideDrawFaceUpCard(state, command);
+        case 'ClaimRoute':
+            return decideClaimRoute(state, command);
         case 'EndTurn':
             return decideEndTurn(state, command);
         default:
