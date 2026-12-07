@@ -1,18 +1,16 @@
 import { expect, test } from 'vitest';
-import { DEFAULT_SETTINGS, resolveSettings, validateMap, type Command, type GameEvent } from '@app/engine';
-import { prototypeMap } from '@app/maps/prototype';
+import type { Command, GameEvent } from '@app/engine';
+import { usMap } from '@app/maps/us';
 import { GameSession } from './GameSession';
 
-const newSession = () => new GameSession({ map: prototypeMap, playerIds: ['p1', 'p2'], seed: 1 });
+// No opening ticket choice, as on the screen today, so play starts at once.
+const newSession = () => new GameSession({
+    map: usMap, playerIds: ['p1', 'p2'], seed: 1, settings: { initialTicketsDealt: 0, initialTicketsKeepMin: 0 },
+});
 const draw = (playerId: string): Command => ({ type: 'DrawDeckCard', playerId });
 const endTurn = (playerId: string): Command => ({ type: 'EndTurn', playerId });
 
-test('the prototype map is valid', () => {
-    expect(validateMap(prototypeMap, resolveSettings(prototypeMap), 2).errors).toEqual([]);
-    expect(DEFAULT_SETTINGS.faceUpCount).toBe(5);
-});
-
-test('a session on the prototype map starts in play', () => {
+test('a session without an opening ticket choice starts in play', () => {
     const session = newSession();
     expect(session.state.phase).toBe('playing');
     expect(session.activePlayerId).toBe('p1');

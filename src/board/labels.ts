@@ -1,7 +1,7 @@
 import type { MapVisuals, XY } from './types';
 
 /** City name style shared by the drawing code and the layout checks. */
-export const LABEL = { size: 24, dx: 18, dy: -16, align: 'left' as const };
+export const LABEL = { size: 30, dx: 18, dy: -16, align: 'left' as const };
 /** Rough width of one character of the label font, as a share of its size (for layout checks only). */
 const CHAR_WIDTH = 0.6;
 
