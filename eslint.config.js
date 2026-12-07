@@ -10,4 +10,17 @@ export default tseslint.config(
         files: ['**/*.ts'],
         languageOptions: { globals: globals.browser },
     },
+    // The rules engine must stay pure: no Phaser, no MobX, nothing from outside src/engine
+    {
+        files: ['src/engine/*.ts'],
+        rules: {
+            'no-restricted-imports': ['error', { patterns: ['phaser', 'phaser/*', 'mobx', 'mobx/*', '@app/*', '../*'] }],
+        },
+    },
+    {
+        files: ['src/engine/test/**/*.ts'],
+        rules: {
+            'no-restricted-imports': ['error', { patterns: ['phaser', 'phaser/*', 'mobx', 'mobx/*', '@app/*', '../../*'] }],
+        },
+    },
 );

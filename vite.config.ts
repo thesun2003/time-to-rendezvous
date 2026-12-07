@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import { fileURLToPath, URL } from 'node:url';
 
@@ -7,6 +8,9 @@ export default defineConfig({
         alias: {
             '@app': fileURLToPath(new URL('./src', import.meta.url)),
         },
+    },
+    test: {
+        include: ['src/**/*.test.ts'],
     },
     server: {
         port: 8086,
