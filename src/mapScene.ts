@@ -4,9 +4,7 @@ import { cssColour } from "@app/board/theme";
 import { currentMap } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
 import MapContainer from "@app/GameObjects/MapContainer";
-
-/** Where the map sits on the 1920×1080 screen; the board is scaled to fit and centred in it. */
-export const MAP_VIEWPORT = { x: 0, y: 0, width: 1520, height: 840 };
+import { LAYOUT } from "@app/UI/layout";
 
 export default class MapScene extends Phaser.Scene {
     map!: MapContainer;
@@ -30,8 +28,9 @@ export default class MapScene extends Phaser.Scene {
         // Zoom and pan (phones) would only change the map camera.
         this.cameras.main.ignore(this.map);
         const { width, height } = currentMap.visuals.board;
-        const mapCamera = this.cameras.add(MAP_VIEWPORT.x, MAP_VIEWPORT.y, MAP_VIEWPORT.width, MAP_VIEWPORT.height);
-        mapCamera.setZoom(Math.min(MAP_VIEWPORT.width / width, MAP_VIEWPORT.height / height));
+        const view = LAYOUT.map;
+        const mapCamera = this.cameras.add(view.x, view.y, view.width, view.height);
+        mapCamera.setZoom(Math.min(view.width / width, view.height / height));
         mapCamera.centerOn(width / 2, height / 2);
 
         this.disposers.push(autorun(() => {

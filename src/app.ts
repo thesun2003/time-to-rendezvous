@@ -4,8 +4,13 @@ import ResourceDeckScene from "./resourceDeckScene";
 import MapScene from "@app/mapScene";
 import { installDevTools } from "@app/client/devTools";
 import { watchSystemTheme } from "@app/client/systemTheme";
+import { autorun } from "mobx";
+import { cssColour } from "@app/board/theme";
+import { uiState } from "@app/client/uiState";
 
 watchSystemTheme();
+// The page around the game (when the window is not 16:9) takes the theme's background colour.
+autorun(() => { document.body.style.backgroundColor = cssColour(uiState.theme.background); });
 
 const config: GameConfig = {
     title: 'Time To Rendezvous',
@@ -27,7 +32,6 @@ const config: GameConfig = {
             debug: false
         }
     },
-    backgroundColor: "#000033"
 };
 
 const game = new Phaser.Game(config);

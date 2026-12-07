@@ -2,14 +2,15 @@ import Phaser from "phaser";
 import { autorun } from "mobx";
 import type { Hand } from "@app/engine";
 import { handStacks } from "@app/board/hand";
-import { UI_FONT, cssColour } from "@app/board/theme";
 import { session } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
 import ResourceCard from "@app/GameObjects/ResourceCard";
 import { CARD_HEIGHT, CARD_WIDTH } from "@app/GameObjects/cardTextures";
+import { countBadge } from "@app/UI/countBadge";
 import { hudText } from "@app/UI/hudText";
+import { LAYOUT } from "@app/UI/layout";
 
-const SCALE = 0.75;
+const SCALE = LAYOUT.cardScale;
 const SPACING = 140;
 
 /** The active player's hand (hotseat), one stack per colour with a count. A stack can be dragged over routes. */
@@ -17,9 +18,9 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
     private title: Phaser.GameObjects.Text;
 
     constructor(scene: Phaser.Scene) {
-        super(scene, 0, 840);
+        super(scene, 0, LAYOUT.handY);
 
-        this.title = hudText(scene, 40, 16, 26);
+        this.title = hudText(scene, 40, 8, 22);
         this.initDragging();
 
         const dispose = autorun(() => {
@@ -61,19 +62,14 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
         const theme = uiState.theme;
         handStacks(hand ?? ({} as Hand)).forEach(({ colour, count }, index) => {
             const x = 110 + index * SPACING;
-            const y = 140;
+            const y = 122;
             const card = new ResourceCard(this.scene, x, y, colour, SCALE);
             this.scene.input.setDraggable(card);
             const bx = x + (CARD_WIDTH * SCALE) / 2 - 6;
             const by = y - (CARD_HEIGHT * SCALE) / 2 + 6;
-            const badge = new Phaser.GameObjects.Arc(this.scene, bx, by, 18, 0, 360, false, theme.uiText);
-            const label = new Phaser.GameObjects.Text(this.scene, bx, by, String(count), {
-                fontFamily: UI_FONT, fontSize: '22px', fontStyle: '700', color: cssColour(theme.background),
-                resolution: Math.max(2, window.devicePixelRatio),
-            }).setOrigin(0.5);
             // Cards first so badges stay on top of every stack.
             this.addAt(card, 1);
-            this.add([badge, label]);
+            this.add(countBadge(this.scene, bx, by, count, theme));
         });
     }
 }

@@ -8,12 +8,17 @@
         <meta name="MobileOptimized" content="320">
         <meta http-equiv="cleartype" content="on">
         <style>
+            /* No margin rule on the canvas: Phaser centres it with margins. */
             html,
-            body,
-            canvas {
-                margin: 0 !important;
-                padding: 0 !important;
-                overflow: hidden !important;
+            body {
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            /* Fill the window so Phaser can centre the game; the page colour follows the theme (set in app.ts). */
+            html, body, #content {
+                width: 100%;
+                height: 100%;
             }
         </style>
     </head>

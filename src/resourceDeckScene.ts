@@ -11,9 +11,10 @@ import DiscardResourceDeck from "@app/GameObjects/DiscardResourceDeck";
 import Button from '@app/UI/Button';
 import ThemeToggle from "@app/UI/ThemeToggle";
 import { hudText } from "@app/UI/hudText";
+import { LAYOUT } from "@app/UI/layout";
 
 /**
- * The HUD around the map: right column (deck, face-up row, discard, Finish turn, theme toggle)
+ * The HUD around the map: theme icon (top right), right column (deck, face-up row, discard, Finish turn)
  * and the bottom strip (the active player's hand).
  */
 export default class ResourceDeckScene extends Phaser.Scene {
@@ -36,17 +37,17 @@ export default class ResourceDeckScene extends Phaser.Scene {
         this.add.existing(new DiscardResourceDeck(this));
         this.add.existing(new PlayerResourceDeck(this));
 
-        const finishTurn = new Button(this, 1720, 790, 'Finish turn',
+        const finishTurn = new Button(this, LAYOUT.columnX, 860, 'Finish turn',
             () => act({ type: 'EndTurn', playerId: session.activePlayerId }));
         this.add.existing(finishTurn);
-        this.add.existing(new ThemeToggle(this, 1720, 1000));
+        this.add.existing(new ThemeToggle(this, 1888, 32));
 
-        const gameOverText = this.add.existing(hudText(this, 760, 420, 48))
+        const gameOverText = this.add.existing(hudText(this, LAYOUT.map.width / 2, LAYOUT.map.height / 2, 48))
             .setOrigin(0.5)
             .setAlign('center')
             .setVisible(false);
 
-        const messageText = this.add.existing(hudText(this, 760, 20, 28, () => COLOUR_STYLE.red.fill))
+        const messageText = this.add.existing(hudText(this, LAYOUT.map.width / 2, 20, 28, () => COLOUR_STYLE.red.fill))
             .setOrigin(0.5, 0);
         let clearMessage: Phaser.Time.TimerEvent | null = null;
 
