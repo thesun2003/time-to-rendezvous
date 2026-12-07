@@ -1,5 +1,6 @@
+import Phaser from "phaser";
 export default class Button extends Phaser.GameObjects.Text {
-    constructor(scene: Phaser.Scene, x: number, y: number, label: string, callback, context: any) {
+    constructor(scene: Phaser.Scene, x: number, y: number, label: string, callback: () => void, context?: object) {
         super(scene, x, y, label, {});
 
         this

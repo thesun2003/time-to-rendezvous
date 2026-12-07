@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import ResourceCard from "@app/GameObjects/ResourceCard";
 import eventsCenter from '@app/EventsCenter';
 import {turnState} from "@app/Stores/GameStore";
@@ -105,7 +106,7 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
     }
 
     private extendGameLogic(card: ResourceCard): ResourceCard {
-        let updatedCard = new ResourceCard(this.scene, 0, 0, ResourceCard.getTextureByColour(this.scene, card.colour), card.colour);
+        const updatedCard = new ResourceCard(this.scene, 0, 0, ResourceCard.getTextureByColour(this.scene, card.colour), card.colour);
 
         card.destroy();
 

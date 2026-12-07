@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import {ResourceCardColour} from "@app/GameObjects/ResourceCard";
 import CurvePolygon, {XYArray} from "@app/classes/CurvePolygon";
 import {gameState, turnState} from '@app/Stores/GameStore'

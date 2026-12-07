@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import MapRoute from "@app/GameObjects/MapRoute";
 
 export default class MapContainer extends Phaser.GameObjects.Container {
@@ -41,7 +42,7 @@ export default class MapContainer extends Phaser.GameObjects.Container {
         this.removeAll();
 
         this.add(this.mapImage);
-        this.routes.forEach((route, index) => {
+        this.routes.forEach((route) => {
             this.add(route);
         });
 

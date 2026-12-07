@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import ResourceCard, {resourceCardColoursList} from "@app/GameObjects/ResourceCard";
 import eventsCenter from '@app/EventsCenter';
 import {gameState, turnState} from '@app/Stores/GameStore'
@@ -16,7 +17,7 @@ export default class ResourceDeck extends Phaser.GameObjects.Container {
     }
 
     private init(): void {
-        resourceCardColoursList.forEach((colour, index) => {
+        resourceCardColoursList.forEach((colour) => {
             for (let i = 0; i < ResourceCard.getMaxNumber(colour); i++) {
                 const texture = ResourceCard.getTextureByColour(this.scene, colour);
 

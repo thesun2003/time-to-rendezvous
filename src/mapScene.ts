@@ -1,4 +1,4 @@
-import "phaser";
+import Phaser from "phaser";
 import MapContainer from "@app/GameObjects/MapContainer";
 
 export default class MapScene extends Phaser.Scene {
@@ -25,8 +25,5 @@ export default class MapScene extends Phaser.Scene {
 
         this.map = new MapContainer(this);
         this.add.existing(this.map);
-    }
-
-    update(time: number): void {
     }
 }

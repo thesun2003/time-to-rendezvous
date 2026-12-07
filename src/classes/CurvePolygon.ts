@@ -1,4 +1,4 @@
-import {flatten} from 'lodash';
+import Phaser from "phaser";
 
 export type XYArray = [number, number];
 
@@ -8,7 +8,7 @@ export default class CurvePolygon extends Phaser.Geom.Polygon {
     constructor(points: Array<XYArray>, width: number, divisions: number = 16) {
         super();
 
-        this.curve = new Phaser.Curves.Spline(flatten(points));
+        this.curve = new Phaser.Curves.Spline(points.flat());
 
         const curvePoints = [];
         const curveTangents = [];
@@ -37,6 +37,6 @@ export default class CurvePolygon extends Phaser.Geom.Polygon {
 
         const polygonPoints = [...upperPoints, ...lowerPoints, upperPoints[0]];
 
-        this.setTo(flatten(polygonPoints));
+        this.setTo(polygonPoints.flat());
     }
 }

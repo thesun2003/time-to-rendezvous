@@ -1,4 +1,4 @@
-import { makeAutoObservable, observable, computed } from "mobx"
+import { makeAutoObservable } from "mobx"
 import ResourceCard from "@app/GameObjects/ResourceCard";
 import Player from "@app/classes/Player";
 

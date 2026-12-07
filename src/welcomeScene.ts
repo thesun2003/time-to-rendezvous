@@ -1,4 +1,4 @@
-import "phaser";
+import Phaser from "phaser";
 
 export default class WelcomeScene extends Phaser.Scene {
     title!: Phaser.GameObjects.Text;
@@ -11,7 +11,6 @@ export default class WelcomeScene extends Phaser.Scene {
     }
 
     create(): void {
-        const self = this;
         const titleText: string = "Time To Rendezvous";
         const hintText: string = "Click to start";
 
@@ -21,7 +20,7 @@ export default class WelcomeScene extends Phaser.Scene {
         this.hint = this.add.text(300, 350, hintText,
             { font: '24px Arial Bold', color: '#FBFBAC' });
         this.input.on('pointerdown', (/*pointer*/) => {
-            self.scene.start("GameScene");
-        }, self);
+            this.scene.start("MapScene");
+        });
     }
 }

@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import PlayerResourceDeck from "@app/GameObjects/PlayerResourceDeck";
 import {autorun} from "mobx";
 import {gameState} from "@app/Stores/GameStore";

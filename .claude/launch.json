@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "vite-dev", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--open", "false"], "port": 8086 }
+  ]
+}

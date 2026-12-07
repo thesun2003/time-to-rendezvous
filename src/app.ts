@@ -1,7 +1,4 @@
-import "phaser";
-import WelcomeScene from "./welcomeScene";
-import GameScene from "./gameScene";
-import ScoreScene from "./scoreScene";
+import Phaser from "phaser";
 import GameConfig = Phaser.Types.Core.GameConfig;
 import ResourceDeckScene from "./resourceDeckScene";
 import MapScene from "@app/mapScene";
@@ -19,7 +16,6 @@ const config: GameConfig = {
         width: 1920,
         height: 1080,
     },
-    // scene: [WelcomeScene, GameScene, ScoreScene],
     scene: [MapScene, ResourceDeckScene],
     physics: {
         default: "arcade",
