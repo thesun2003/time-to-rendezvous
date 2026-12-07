@@ -79,4 +79,4 @@ test('random games always finish without breaking the rules', () => {
         checkInvariants(final, lastEvents, [], true);
         expect(final.result?.breakdown).toHaveLength(playerIds.length);
     }
-});
+}, 30_000); // ~2 s alone; 200 full games can pass the 5 s default on a busy machine.
