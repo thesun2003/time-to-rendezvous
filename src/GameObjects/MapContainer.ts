@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 import MapRoute from "@app/GameObjects/MapRoute";
+import { prototypeMap } from "@app/maps/prototype";
+import { prototypeVisuals } from "@app/maps/prototype/visuals";
 
 export default class MapContainer extends Phaser.GameObjects.Container {
     mapImage!: Phaser.GameObjects.Image;
@@ -13,19 +15,7 @@ export default class MapContainer extends Phaser.GameObjects.Container {
     }
 
     public loadRoutes() {
-        const mapRoutePortlandSaltLakeCity = new MapRoute(this.scene, ['Portland', 'Salt Lake City'], 'blue', [
-            [120, 220],
-            [140, 220],
-            [240, 265],
-            [310, 350],
-        ]);
-
-        const mapRouteHelenaSaltLakeCity = new MapRoute(this.scene, ['Helena', 'Salt Lake City'], 'pink', [
-            [380, 225],
-            [310, 350],
-        ]);
-
-        this.routes.push(mapRouteHelenaSaltLakeCity, mapRoutePortlandSaltLakeCity);
+        this.routes = prototypeMap.routes.map((route) => new MapRoute(this.scene, route, prototypeVisuals[route.id]));
     }
 
     public initGameObjectLogic() {

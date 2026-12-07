@@ -1,19 +1,15 @@
 import Phaser from "phaser";
+import { autorun, type IReactionDisposer } from "mobx";
+import { CARD_COLOURS } from "@app/engine";
+import { session } from "@app/client/session";
 import ResourceDeck from "@app/GameObjects/ResourceDeck";
-import {resourceCardColoursList} from "@app/GameObjects/ResourceCard";
 import OpenResourceDeck from "@app/GameObjects/OpenResourceDeck";
-import Player from "@app/classes/Player";
-import Button from '@app/UI/Button';
-import eventsCenter from '@app/EventsCenter';
-import {gameState, turnState} from '@app/Stores/GameStore'
+import PlayerResourceDeck from "@app/GameObjects/PlayerResourceDeck";
 import DiscardResourceDeck from "@app/GameObjects/DiscardResourceDeck";
+import Button from '@app/UI/Button';
 
 export default class ResourceDeckScene extends Phaser.Scene {
-    resourceDeck!: ResourceDeck;
-    openResourceDeck!: OpenResourceDeck;
-    discardResourceDeck!: DiscardResourceDeck;
-    players: Array<Player> = [];
-    activePlayer!: Player;
+    private disposers: IReactionDisposer[] = [];
 
     constructor() {
         super({
@@ -21,13 +17,9 @@ export default class ResourceDeckScene extends Phaser.Scene {
         });
     }
 
-    init(/* params: any */): void {
-        gameState.activePlayerIndex = 0;
-    }
-
     preload(): void {
         this.load.setBaseURL("assets/");
-        resourceCardColoursList.forEach((colour) => {
+        CARD_COLOURS.forEach((colour) => {
             this.load.image(`resource-card-${colour}`, `${colour}.jpeg`);
         });
         this.load.image('resource-card-back', 'resource-card-back.png');
@@ -35,54 +27,29 @@ export default class ResourceDeckScene extends Phaser.Scene {
 
     create(): void {
         // TODO: use custom cursors
-        // this.input.setDefaultCursor('url(assets/input/cursors/blue.cur), pointer');
-        // var sprite = this.add.sprite(400, 300, 'eye').setInteractive({ cursor: 'url(assets/input/cursors/pen.cur), pointer' });
+        this.add.existing(new ResourceDeck(this));
+        this.add.existing(new OpenResourceDeck(this));
+        this.add.existing(new DiscardResourceDeck(this));
+        this.add.existing(new PlayerResourceDeck(this));
 
+        const finishTurn = new Button(this, 200, 100, 'Finish turn',
+            () => session.dispatch({ type: 'EndTurn', playerId: session.activePlayerId }));
+        this.add.existing(finishTurn);
 
-        this.resourceDeck = new ResourceDeck(this);
-        this.add.existing(this.resourceDeck);
+        const gameOverText = this.add.text(960, 540, '', { fontFamily: '"Press Start 2P"', fontSize: '48px', align: 'center' })
+            .setOrigin(0.5)
+            .setVisible(false);
 
-        this.openResourceDeck = new OpenResourceDeck(this);
-        this.add.existing(this.openResourceDeck);
-
-        this.discardResourceDeck = new DiscardResourceDeck(this);
-        this.add.existing(this.discardResourceDeck);
-
-        this.players.push(new Player(this));
-        this.players.push(new Player(this));
-
-        this.players.forEach(player => {
-            this.add.existing(player.resourceDeck);
-        });
-
-        this.setActivePlayer(gameState.activePlayerIndex);
-
-        eventsCenter.on('end-player-turn', this.endPlayerTurn, this);
-        // eventsCenter outlives the scene, so drop the listener or a restart would register it twice
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-            eventsCenter.off('end-player-turn', this.endPlayerTurn, this);
-        });
-
-        const nextPlayerButton = new Button(this, 200, 100, 'Finish turn', this.endPlayerTurn, this);
-        this.add.existing(nextPlayerButton);
-    }
-
-
-    private setActivePlayer(playerIndex?: number) {
-        this.activePlayer = this.players[playerIndex ?? gameState.activePlayerIndex];
-
-        gameState.setActivePlayerId(this.activePlayer.id);
-        gameState.setActivePlayer(this.activePlayer);
-    }
-
-    private endPlayerTurn() {
-        gameState.activePlayerIndex +=1;
-        if (gameState.activePlayerIndex > this.players.length-1) {
-            gameState.activePlayerIndex = 0;
-        }
-
-        this.setActivePlayer(gameState.activePlayerIndex);
-
-        turnState.reset();
+        this.disposers.push(
+            autorun(() => finishTurn.setEnabled(session.can({ type: 'EndTurn', playerId: session.activePlayerId }))),
+            autorun(() => {
+                const { result } = session.state;
+                gameOverText.setVisible(result !== null);
+                if (result === null) return;
+                const scores = result.breakdown.map((b) => `${b.playerId}: ${b.total}`).join('\n');
+                gameOverText.setText(`Game over (${result.reason})\n${scores}`);
+            }),
+        );
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposers.forEach((dispose) => dispose()));
     }
 }

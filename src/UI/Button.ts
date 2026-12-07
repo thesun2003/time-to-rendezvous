@@ -12,4 +12,9 @@ export default class Button extends Phaser.GameObjects.Text {
             .on('pointerover', () => this.setStyle({ fill: '#f39c12' }))
             .on('pointerout', () => this.setStyle({ fill: '#FFF' }));
     }
+
+    /** Dims the button when its action is not allowed right now. */
+    setEnabled(enabled: boolean): this {
+        return this.setAlpha(enabled ? 1 : 0.4);
+    }
 }
