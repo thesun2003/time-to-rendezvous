@@ -1,20 +1,25 @@
 import Phaser from "phaser";
 import { autorun } from "mobx";
-import { CARD_COLOURS, type Hand } from "@app/engine";
+import type { Hand } from "@app/engine";
+import { handStacks } from "@app/board/hand";
+import { UI_FONT, cssColour } from "@app/board/theme";
 import { session } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
 import ResourceCard from "@app/GameObjects/ResourceCard";
+import { CARD_HEIGHT, CARD_WIDTH } from "@app/GameObjects/cardTextures";
+import { hudText } from "@app/UI/hudText";
 
-/** The active player's hand (hotseat). Cards can be dragged over routes. */
+const SCALE = 0.75;
+const SPACING = 140;
+
+/** The active player's hand (hotseat), one stack per colour with a count. A stack can be dragged over routes. */
 export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
-    textObject: Phaser.GameObjects.Text;
+    private title: Phaser.GameObjects.Text;
 
     constructor(scene: Phaser.Scene) {
-        super(scene, 550, 900);
-        this.setSize(800, 220);
+        super(scene, 0, 840);
 
-        this.textObject = new Phaser.GameObjects.Text(scene, 0, -120, '', { fontFamily: '"Press Start 2P"', fontSize: '36px' });
-        this.add(this.textObject);
+        this.title = hudText(scene, 40, 16, 26);
         this.initDragging();
 
         const dispose = autorun(() => {
@@ -49,15 +54,26 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
     }
 
     private render(playerId: string, hand: Hand | null) {
-        this.remove(this.textObject);
+        this.remove(this.title);
         this.removeAll(true);
-        this.textObject.setText(`${playerId}'s hand`);
-        const colours = hand ? CARD_COLOURS.flatMap((c) => Array(hand[c]).fill(c)) : [];
-        colours.forEach((colour, index) => {
-            const card = new ResourceCard(this.scene, index * 150, 50, colour);
+        this.title.setText(`${playerId}'s hand`);
+        this.add(this.title);
+        const theme = uiState.theme;
+        handStacks(hand ?? ({} as Hand)).forEach(({ colour, count }, index) => {
+            const x = 110 + index * SPACING;
+            const y = 140;
+            const card = new ResourceCard(this.scene, x, y, colour, SCALE);
             this.scene.input.setDraggable(card);
-            this.add(card);
+            const bx = x + (CARD_WIDTH * SCALE) / 2 - 6;
+            const by = y - (CARD_HEIGHT * SCALE) / 2 + 6;
+            const badge = new Phaser.GameObjects.Arc(this.scene, bx, by, 18, 0, 360, false, theme.uiText);
+            const label = new Phaser.GameObjects.Text(this.scene, bx, by, String(count), {
+                fontFamily: UI_FONT, fontSize: '22px', fontStyle: '700', color: cssColour(theme.background),
+                resolution: Math.max(2, window.devicePixelRatio),
+            }).setOrigin(0.5);
+            // Cards first so badges stay on top of every stack.
+            this.addAt(card, 1);
+            this.add([badge, label]);
         });
-        this.add(this.textObject);
     }
 }

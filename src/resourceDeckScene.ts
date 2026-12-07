@@ -1,14 +1,21 @@
 import Phaser from "phaser";
 import { autorun, type IReactionDisposer } from "mobx";
-import { CARD_COLOURS } from "@app/engine";
+import { COLOUR_STYLE } from "@app/board/theme";
 import { act, session } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
+import { ensureCardTextures } from "@app/GameObjects/cardTextures";
 import ResourceDeck from "@app/GameObjects/ResourceDeck";
 import OpenResourceDeck from "@app/GameObjects/OpenResourceDeck";
 import PlayerResourceDeck from "@app/GameObjects/PlayerResourceDeck";
 import DiscardResourceDeck from "@app/GameObjects/DiscardResourceDeck";
 import Button from '@app/UI/Button';
+import ThemeToggle from "@app/UI/ThemeToggle";
+import { hudText } from "@app/UI/hudText";
 
+/**
+ * The HUD around the map: right column (deck, face-up row, discard, Finish turn, theme toggle)
+ * and the bottom strip (the active player's hand).
+ */
 export default class ResourceDeckScene extends Phaser.Scene {
     private disposers: IReactionDisposer[] = [];
 
@@ -18,30 +25,28 @@ export default class ResourceDeckScene extends Phaser.Scene {
         });
     }
 
-    preload(): void {
-        this.load.setBaseURL("assets/");
-        CARD_COLOURS.forEach((colour) => {
-            this.load.image(`resource-card-${colour}`, `${colour}.jpeg`);
-        });
-        this.load.image('resource-card-back', 'resource-card-back.png');
-    }
-
     create(): void {
+        // Both modes up front, so switching mode only swaps textures.
+        ensureCardTextures(this, 'light');
+        ensureCardTextures(this, 'dark');
+
         // TODO: use custom cursors
         this.add.existing(new ResourceDeck(this));
         this.add.existing(new OpenResourceDeck(this));
         this.add.existing(new DiscardResourceDeck(this));
         this.add.existing(new PlayerResourceDeck(this));
 
-        const finishTurn = new Button(this, 200, 100, 'Finish turn',
+        const finishTurn = new Button(this, 1720, 790, 'Finish turn',
             () => act({ type: 'EndTurn', playerId: session.activePlayerId }));
         this.add.existing(finishTurn);
+        this.add.existing(new ThemeToggle(this, 1720, 1000));
 
-        const gameOverText = this.add.text(960, 540, '', { fontFamily: '"Press Start 2P"', fontSize: '48px', align: 'center' })
+        const gameOverText = this.add.existing(hudText(this, 760, 420, 48))
             .setOrigin(0.5)
+            .setAlign('center')
             .setVisible(false);
 
-        const messageText = this.add.text(960, 40, '', { fontFamily: '"Press Start 2P"', fontSize: '28px', color: '#ffb3b3' })
+        const messageText = this.add.existing(hudText(this, 760, 20, 28, () => COLOUR_STYLE.red.fill))
             .setOrigin(0.5, 0);
         let clearMessage: Phaser.Time.TimerEvent | null = null;
 

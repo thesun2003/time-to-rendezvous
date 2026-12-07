@@ -1,28 +1,30 @@
 import Phaser from "phaser";
 import { autorun } from "mobx";
 import { act, session } from "@app/client/session";
+import { uiState } from "@app/client/uiState";
+import { cardTextureKey } from "@app/GameObjects/cardTextures";
+import { hudText } from "@app/UI/hudText";
+
+const SCALE = 0.7;
 
 /** The face-down draw pile. Clicking it draws the top card. */
 export default class ResourceDeck extends Phaser.GameObjects.Container {
-    backCard: Phaser.GameObjects.Image;
-    textObject: Phaser.GameObjects.Text;
-
     constructor(scene: Phaser.Scene) {
-        super(scene, 1600, 130);
-        this.setSize(420, 220);
+        super(scene, 1610, 110);
 
-        this.backCard = new Phaser.GameObjects.Image(scene, 0, 0, 'resource-card-back')
-            .setDisplaySize(132, 200)
+        const back = new Phaser.GameObjects.Image(scene, 0, 0, cardTextureKey('back', uiState.mode))
             .setAngle(90)
-            .setInteractive()
-            .on('pointerover', () => this.backCard.setDisplaySize(145, 220))
-            .on('pointerout', () => this.backCard.setDisplaySize(132, 200))
+            .setScale(SCALE)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerover', () => back.setScale(SCALE * 1.08))
+            .on('pointerout', () => back.setScale(SCALE))
             .on('pointerup', () => act({ type: 'DrawDeckCard', playerId: session.activePlayerId }));
-        this.textObject = new Phaser.GameObjects.Text(scene, 140, -25, '', { fontFamily: '"Press Start 2P"', fontSize: '36px' });
-        this.add([this.backCard, this.textObject]);
+        const label = hudText(scene, 90, 0, 26).setOrigin(0, 0.5);
+        this.add([back, label]);
 
         const dispose = autorun(() => {
-            this.textObject.text = `Cards: ${session.view(session.activePlayerId).deckSize}`;
+            back.setTexture(cardTextureKey('back', uiState.mode));
+            label.setText(`Deck\n${session.view(session.activePlayerId).deckSize} cards`);
         });
         this.once(Phaser.GameObjects.Events.DESTROY, dispose);
     }
