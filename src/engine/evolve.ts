@@ -146,8 +146,11 @@ export function evolve(state: GameState | null, event: GameEvent): GameState {
             return { ...state, phase: 'gameOver', result: event };
         case 'PlayStarted':
             return { ...state, phase: 'playing', active: state.players.findIndex((p) => p.id === event.firstPlayerId) };
-        default:
-            throw new Error(`evolve: unhandled event ${event.type}`);
+        default: {
+            // Every event type is handled above; this guards against corrupt input at runtime.
+            const unknown: never = event;
+            throw new Error(`evolve: unhandled event ${(unknown as GameEvent).type}`);
+        }
     }
 }
 
