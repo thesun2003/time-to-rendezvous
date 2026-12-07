@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { barren, claim, drawDeck, drawTickets, endTurn, keep, play, playWithEvents, playing, reject, withHand } from './test/helpers';
+import { barren, claim, drawDeck, faceUp, drawTickets, endTurn, keep, play, playWithEvents, playing, reject, withHand } from './test/helpers';
 import { tinyMap } from './test/maps';
 import type { GameState } from './types';
 
@@ -34,7 +34,10 @@ test('a skipped turn counts as a final-round turn', () => {
 
 test('stuck player is skipped automatically', () => {
     let s: GameState = { ...barren(), deck: ['red', 'red'] };
-    s = play(play(s, drawDeck('p1')), drawDeck('p1'));
+    s = play(s, drawDeck('p1'));
+    // The second card refilled the empty face-up row, so take it from there.
+    expect(s.faceUp[0]).toBe('red');
+    s = play(s, faceUp('p1', 0));
     const { state, events } = playWithEvents(s, endTurn('p1'));
     expect(events).toEqual([
         { type: 'TurnEnded', playerId: 'p1', nextPlayerId: 'p2' },

@@ -141,7 +141,7 @@ export type GameEvent =
     | GameEndedEvent;
 
 export type RejectionCode =
-    | 'gameOver' | 'notYourTurn' | 'invalidPhase' | 'actionIncomplete' | 'actionAlreadyTaken'
+    | 'invalidCommand' | 'gameOver' | 'notYourTurn' | 'invalidPhase' | 'actionIncomplete' | 'actionAlreadyTaken'
     | 'invalidSlot' | 'emptySlot' | 'rainbowNotAllowed' | 'nothingToDraw'
     | 'unknownRoute' | 'routeClaimed' | 'routeClosed' | 'doubleRouteSameOwner' | 'wrongColour'
     | 'invalidPayment' | 'notEnoughCards' | 'notEnoughTrains'

@@ -5,8 +5,11 @@ import { decideDrawTickets, decideKeepTickets } from './tickets';
 import { decideEndTurn, isActionComplete } from './turn';
 import type { Command, DecideResult, GameState } from './types';
 
+const KNOWN_COMMANDS: string[] = ['DrawFaceUpCard', 'DrawDeckCard', 'ClaimRoute', 'DrawTickets', 'KeepTickets', 'EndTurn'];
+
 /** Checks a command against the rules: returns the events it causes, or why it was rejected. */
 export function decide(state: GameState, command: Command): DecideResult {
+    if (!KNOWN_COMMANDS.includes(command?.type)) return rejection('invalidCommand', 'unknown command');
     if (state.phase === 'gameOver') return rejection('gameOver', 'the game is over');
     if (state.phase === 'initialTickets') {
         if (command.type !== 'KeepTickets') return rejection('invalidPhase', 'players are still choosing their first tickets');

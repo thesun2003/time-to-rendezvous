@@ -18,7 +18,7 @@ export function decideKeepTickets(state: GameState, cmd: KeepTickets): DecideRes
     if (!player) return rejection('notYourTurn', `unknown player ${cmd.playerId}`);
     const pending = player.pendingTickets;
     if (pending === null) return rejection('noPendingTickets', 'no tickets to choose from');
-    if (new Set(cmd.ticketIds).size !== cmd.ticketIds.length || cmd.ticketIds.some((id) => !pending.includes(id))) {
+    if (!Array.isArray(cmd.ticketIds) || new Set(cmd.ticketIds).size !== cmd.ticketIds.length || cmd.ticketIds.some((id) => !pending.includes(id))) {
         return rejection('invalidTicketSelection', 'kept tickets must be distinct and from the tickets drawn');
     }
     const keepMin = state.phase === 'initialTickets' ? state.settings.initialTicketsKeepMin : state.settings.ticketsKeepMin;

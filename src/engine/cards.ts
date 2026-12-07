@@ -65,6 +65,8 @@ export function decideDrawDeckCard(state: GameState, cmd: DrawDeckCard): DecideR
     const colour = drawFromDeck(em);
     if (colour === null) return rejection('nothingToDraw', 'the deck and discard pile are empty');
     em.emit({ type: 'DeckCardDrawn', playerId: cmd.playerId, colour });
+    // A reshuffle may have brought back cards for empty face-up slots.
+    refillFaceUp(em);
     return { ok: true, events: em.events };
 }
 

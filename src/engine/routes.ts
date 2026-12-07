@@ -1,6 +1,7 @@
 import { Emitter } from './emitter';
 import { rejection } from './rejection';
-import type { CardColour, Command, DecideResult, GameState, MapPack, MapRoute, PlayerId, RejectionCode } from './types';
+import { refillFaceUp } from './cards';
+import { CARD_COLOURS, type CardColour, type Command, type DecideResult, type GameState, type MapPack, type MapRoute, type PlayerId, type RejectionCode } from './types';
 
 type ClaimRoute = Extract<Command, { type: 'ClaimRoute' }>;
 
@@ -37,7 +38,7 @@ export function decideClaimRoute(state: GameState, cmd: ClaimRoute): DecideResul
 
     const { colour, colourCount, rainbowCount } = cmd;
     const validCount = (n: number) => Number.isInteger(n) && n >= 0;
-    if (!validCount(colourCount) || !validCount(rainbowCount) || colourCount + rainbowCount !== route.length
+    if (!CARD_COLOURS.includes(colour) || !validCount(colourCount) || !validCount(rainbowCount) || colourCount + rainbowCount !== route.length
         || (colour === 'rainbow') !== (colourCount === 0)) {
         return rejection('invalidPayment', `pay ${route.length} cards: one colour plus rainbows, or rainbows only`);
     }
@@ -55,5 +56,7 @@ export function decideClaimRoute(state: GameState, cmd: ClaimRoute): DecideResul
         type: 'RouteClaimed', playerId: cmd.playerId, routeId: route.id, colour, colourCount, rainbowCount,
         points: state.settings.routePoints[route.length],
     });
+    // The paid cards may let empty face-up slots refill.
+    refillFaceUp(em);
     return { ok: true, events: em.events };
 }
