@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { autorun } from "mobx";
+import { autorun, reaction } from "mobx";
 import { playerColour } from "@app/board/theme";
 import type { MapEntry } from "@app/board/types";
 import { session } from "@app/client/session";
@@ -22,6 +22,12 @@ export default class PlayLayer extends Phaser.GameObjects.Container {
                 track.draw(theme, owner === undefined ? null : playerColour(seat.get(owner) ?? 0));
             }
         });
-        this.once(Phaser.GameObjects.Events.DESTROY, dispose);
+        // When a drag ends, no track stays lit and the cursor goes back to normal.
+        const disposeDrag = reaction(() => uiState.draggedCardColour, (colour) => {
+            if (colour !== null) return;
+            for (const track of tracks) track.clearHighlight();
+            scene.input.setDefaultCursor('default');
+        });
+        this.once(Phaser.GameObjects.Events.DESTROY, () => { dispose(); disposeDrag(); });
     }
 }

@@ -60,3 +60,12 @@ test('claim options come only for the active player, and none after a card is dr
     session.dispatch({ type: 'DrawDeckCard', playerId: 'p1' });
     expect(session.claimOptions(route!.id)).toEqual([]);
 });
+
+test('a refused claim reports the turn reason, but not a reason about the cards dropped', () => {
+    const session = newSession();
+    const route = session.state.map.routes.find((r) => session.claimOptions(r.id).length === 0 && r.colour !== 'grey')!;
+    const wrong = (['red', 'blue', 'green', 'pink'] as const).find((c) => c !== route.colour)!;
+    expect(session.claimRejection(route.id, wrong)).toBeNull();
+    session.dispatch({ type: 'DrawDeckCard', playerId: 'p1' });
+    expect(session.claimRejection(route.id, wrong)).toBe('you have already taken your action this turn');
+});

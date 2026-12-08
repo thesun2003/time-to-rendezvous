@@ -10,6 +10,7 @@ import PlayerResourceDeck from "@app/GameObjects/PlayerResourceDeck";
 import DiscardResourceDeck from "@app/GameObjects/DiscardResourceDeck";
 import Button from '@app/UI/Button';
 import ThemeToggle from "@app/UI/ThemeToggle";
+import ClaimConfirm from "@app/UI/ClaimConfirm";
 import { hudText } from "@app/UI/hudText";
 import { LAYOUT } from "@app/UI/layout";
 
@@ -41,6 +42,8 @@ export default class ResourceDeckScene extends Phaser.Scene {
             () => act({ type: 'EndTurn', playerId: session.activePlayerId }));
         this.add.existing(finishTurn);
         this.add.existing(new ThemeToggle(this, 1888, 32));
+        // Last, so it sits above everything else in the HUD.
+        this.add.existing(new ClaimConfirm(this));
 
         const gameOverText = this.add.existing(hudText(this, LAYOUT.map.width / 2, LAYOUT.map.height / 2, 48))
             .setOrigin(0.5)

@@ -38,6 +38,8 @@ test('claims and refusals read in plain words with city names', () => {
     expect(describeClaim(opt('rainbow', 0, 2, 'ab1'), tinyMap)).toBe('Claim A–B: 2 locomotives?');
     expect(refusalText('ab1', 'blue', tinyMap)).toBe("You can't claim A–B with blue");
     expect(refusalText('ab1', 'rainbow', tinyMap)).toBe("You can't claim A–B with locomotives");
+    expect(refusalText('ab1', 'red', tinyMap, 'you have already taken your action this turn'))
+        .toBe("You can't claim A–B: you have already taken your action this turn");
 });
 
 test('trains read exact for yourself and rough for others', () => {

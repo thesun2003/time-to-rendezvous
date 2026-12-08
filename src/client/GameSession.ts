@@ -1,10 +1,13 @@
 import { action, computed, makeObservable, observableRef } from 'mobx';
 import {
     decide, evolve, foldEvents, legalClaims, setupGame, viewFor,
-    type ClaimRouteCommand, type Command, type GameConfig, type GameEvent, type GameState, type PlayerId, type PlayerView, type Rejection, type Viewer,
+    type CardColour, type ClaimRouteCommand, type Command, type GameConfig, type GameEvent, type GameState, type PlayerId, type PlayerView, type Rejection, type RejectionCode, type Viewer,
 } from '@app/engine';
 
 type Listener = (events: GameEvent[]) => void;
+
+/** Rejections about the cards themselves; the screen explains those by naming the dropped colour. */
+const CARD_REASONS: RejectionCode[] = ['wrongColour', 'notEnoughCards', 'invalidPayment'];
 
 /**
  * Holds one game's engine state for the screen. The screen sends commands through `dispatch`
@@ -35,6 +38,22 @@ export class GameSession {
     /** Every legal way for the active player to claim this route right now. */
     claimOptions(routeId: string): ClaimRouteCommand[] {
         return legalClaims(this.state, this.activePlayerId, routeId);
+    }
+
+    /**
+     * The engine's reason the active player cannot claim this route with the dropped stack, when the
+     * reason is not about the cards (already drew, not your turn, route taken, too few trains). Null otherwise.
+     */
+    claimRejection(routeId: string, dropped: CardColour): string | null {
+        const route = this.state.map.routes.find((r) => r.id === routeId);
+        if (!route) return null;
+        const allRainbow = dropped === 'rainbow';
+        const result = decide(this.state, {
+            type: 'ClaimRoute', playerId: this.activePlayerId, routeId, colour: dropped,
+            colourCount: allRainbow ? 0 : route.length, rainbowCount: allRainbow ? route.length : 0,
+        });
+        if (result.ok || CARD_REASONS.includes(result.code)) return null;
+        return result.message;
     }
 
     can(command: Command): boolean {

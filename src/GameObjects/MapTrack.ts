@@ -1,8 +1,9 @@
 import Phaser from "phaser";
-import { canPayRouteColour, type MapRoute } from "@app/engine";
+import type { MapRoute } from "@app/engine";
 import { CAR, placeCars, trackHitPolygon, trackPath, type CarPlacement } from "@app/board/geometry";
 import { CLAIM_STRIPE, COLOUR_STYLE, inkFor, type ThemeTokens } from "@app/board/theme";
 import type { MapEntry } from "@app/board/types";
+import { claimFor } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
 import { drawSymbol } from "@app/GameObjects/symbols";
 
@@ -26,8 +27,10 @@ export default class MapTrack extends Phaser.GameObjects.Graphics {
         this
             .on('pointerover', () => {
                 const colour = uiState.draggedCardColour;
-                if (colour === null) return;
-                if (canPayRouteColour(this.route, colour)) {
+                if (colour === null || uiState.pendingClaim !== null) return;
+                uiState.setHoveredRoute(this.route.id);
+                // Same check the drop makes: only routes the active player can pay for right now light up.
+                if (claimFor(this.route.id, colour) !== null) {
                     this.scene.input.setDefaultCursor('copy');
                     this.setHighlighted(true);
                 } else {
@@ -35,9 +38,15 @@ export default class MapTrack extends Phaser.GameObjects.Graphics {
                 }
             })
             .on('pointerout', () => {
+                if (uiState.hoveredRouteId === this.route.id) uiState.setHoveredRoute(null);
                 this.scene.input.setDefaultCursor('default');
                 this.setHighlighted(false);
             });
+    }
+
+    /** Drops the drag highlight (after a drop, when no pointerout comes). */
+    clearHighlight(): void {
+        this.setHighlighted(false);
     }
 
     private setHighlighted(highlighted: boolean) {

@@ -1,8 +1,9 @@
 import Phaser from "phaser";
 import { autorun } from "mobx";
 import type { Hand } from "@app/engine";
+import { refusalText } from "@app/board/claim";
 import { handStacks, showsCount } from "@app/board/hand";
-import { session } from "@app/client/session";
+import { claimFor, currentMap, session } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
 import ResourceCard from "@app/GameObjects/ResourceCard";
 import { CARD_HEIGHT, CARD_WIDTH } from "@app/GameObjects/cardTextures";
@@ -33,6 +34,7 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
     private initDragging() {
         const input = this.scene.input;
         const onDragStart = (pointer: Phaser.Input.Pointer, card: ResourceCard) => {
+            if (uiState.pendingClaim !== null) return;
             const bounds = card.getBounds();
             card.deltaX = pointer.downX - bounds.x;
             card.deltaY = pointer.downY - bounds.y;
@@ -42,10 +44,17 @@ export default class PlayerResourceDeck extends Phaser.GameObjects.Container {
             card.x = dragX + card.deltaX + 20;
             card.y = dragY + card.deltaY + 20;
         };
-        const onDragEnd = (_pointer: Phaser.Input.Pointer, card: ResourceCard) => {
+        const onDragEnd = (pointer: Phaser.Input.Pointer, card: ResourceCard) => {
             card.x = card.input!.dragStartX;
             card.y = card.input!.dragStartY;
+            const colour = uiState.draggedCardColour;
+            const routeId = uiState.hoveredRouteId;
             uiState.setDraggedCardColour(null);
+            uiState.setHoveredRoute(null);
+            if (colour === null || routeId === null) return;
+            const claim = claimFor(routeId, colour);
+            if (claim) uiState.openClaim(claim, { x: pointer.x, y: pointer.y });
+            else uiState.showMessage(refusalText(routeId, colour, currentMap.pack, session.claimRejection(routeId, colour)));
         };
         input.on('dragstart', onDragStart).on('drag', onDrag).on('dragend', onDragEnd);
         // These listeners are scene-wide, so remove them when this hand goes away.

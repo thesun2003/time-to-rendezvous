@@ -31,9 +31,14 @@ export function describeClaim(claim: ClaimRouteCommand, pack: MapPack): string {
     return `Claim ${routeName(claim.routeId, pack)}: ${parts.join(' + ')}?`;
 }
 
-/** Why a dropped stack did nothing: "You can't claim Denver–Omaha with red". */
-export function refusalText(routeId: string, dropped: CardColour, pack: MapPack): string {
-    return `You can't claim ${routeName(routeId, pack)} with ${dropped === 'rainbow' ? 'locomotives' : dropped}`;
+/**
+ * Why a dropped stack did nothing: "You can't claim Denver–Omaha with red", or with the engine's
+ * reason when it is not about the cards: "You can't claim Denver–Omaha: it is p2's turn".
+ */
+export function refusalText(routeId: string, dropped: CardColour, pack: MapPack, reason: string | null = null): string {
+    const name = routeName(routeId, pack);
+    if (reason !== null) return `You can't claim ${name}: ${reason}`;
+    return `You can't claim ${name} with ${dropped === 'rainbow' ? 'locomotives' : dropped}`;
 }
 
 /** "37 trains" for yourself, "20+ trains" for others. */
