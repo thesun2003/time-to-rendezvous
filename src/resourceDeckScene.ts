@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { autorun, type IReactionDisposer } from "mobx";
-import { COLOUR_STYLE } from "@app/board/theme";
+import { COLOUR_STYLE, cssColour } from "@app/board/theme";
 import { act, session } from "@app/client/session";
 import { uiState } from "@app/client/uiState";
 import { ensureCardTextures } from "@app/GameObjects/cardTextures";
@@ -8,6 +8,7 @@ import ResourceDeck from "@app/GameObjects/ResourceDeck";
 import OpenResourceDeck from "@app/GameObjects/OpenResourceDeck";
 import PlayerResourceDeck from "@app/GameObjects/PlayerResourceDeck";
 import DiscardResourceDeck from "@app/GameObjects/DiscardResourceDeck";
+import PlayerList from "@app/GameObjects/PlayerList";
 import Button from '@app/UI/Button';
 import ThemeToggle from "@app/UI/ThemeToggle";
 import ClaimConfirm from "@app/UI/ClaimConfirm";
@@ -37,6 +38,7 @@ export default class ResourceDeckScene extends Phaser.Scene {
         this.add.existing(new OpenResourceDeck(this));
         this.add.existing(new DiscardResourceDeck(this));
         this.add.existing(new PlayerResourceDeck(this));
+        this.add.existing(new PlayerList(this));
 
         const finishTurn = new Button(this, LAYOUT.columnX, 860, 'Finish turn',
             () => act({ type: 'EndTurn', playerId: session.activePlayerId }));
@@ -50,6 +52,13 @@ export default class ResourceDeckScene extends Phaser.Scene {
             .setAlign('center')
             .setVisible(false);
 
+        // Public in the official rules too: everyone knows when the last round has started.
+        const finalRound = this.add.existing(hudText(this, LAYOUT.map.width / 2, 64, 30))
+            .setText('Final round')
+            .setFontStyle('700')
+            .setOrigin(0.5, 0)
+            .setPadding(20, 8, 20, 8);
+
         const messageText = this.add.existing(hudText(this, LAYOUT.map.width / 2, 20, 28, () => COLOUR_STYLE.red.fill))
             .setOrigin(0.5, 0);
         let clearMessage: Phaser.Time.TimerEvent | null = null;
@@ -59,6 +68,11 @@ export default class ResourceDeckScene extends Phaser.Scene {
                 messageText.setText(uiState.message ?? '');
                 clearMessage?.remove();
                 clearMessage = uiState.message === null ? null : this.time.delayedCall(2500, () => uiState.showMessage(null));
+            }),
+            autorun(() => {
+                const view = session.view(session.activePlayerId);
+                finalRound.setVisible(view.finalTurnsLeft !== null && view.result === null);
+                finalRound.setBackgroundColor(cssColour(uiState.theme.background));
             }),
             autorun(() => finishTurn.setEnabled(session.can({ type: 'EndTurn', playerId: session.activePlayerId }))),
             autorun(() => {

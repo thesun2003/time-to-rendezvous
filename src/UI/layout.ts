@@ -6,6 +6,8 @@ export const LAYOUT = {
     columnX: 1810,
     /** Top of the bottom strip (the hand). */
     handY: 870,
+    /** Player list in the bottom strip, right of the hand: top-left corner and row height. */
+    players: { x: 1340, y: 890, width: 340, rowHeight: 36 },
     /** Hand, deck and face-up cards all use this scale. */
     cardScale: 0.75,
 } as const;
