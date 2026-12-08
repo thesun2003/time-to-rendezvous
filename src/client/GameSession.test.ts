@@ -69,3 +69,14 @@ test('a refused claim reports the turn reason, but not a reason about the cards 
     session.dispatch({ type: 'DrawDeckCard', playerId: 'p1' });
     expect(session.claimRejection(route.id, wrong)).toBe('you have already taken your action this turn');
 });
+
+test('a player short of trains but not of cards is told about the trains', () => {
+    const session = newSession();
+    const route = session.state.map.routes.find((r) => r.colour !== 'grey' && r.length >= 3)!;
+    const colour = route.colour as Exclude<typeof route.colour, 'grey'>;
+    const hand = { ...session.state.players[0].hand, [colour]: route.length - 2, rainbow: 2 };
+    session.state = { ...session.state, players: session.state.players.map((p, i) => (i === 0 ? { ...p, hand, trains: route.length - 1 } : p)) };
+    expect(session.claimOptions(route.id)).toEqual([]);
+    expect(session.claimRejection(route.id, colour)).toBe(`this route needs ${route.length} trains`);
+    expect(session.claimRejection(route.id, 'rainbow')).toBe(`this route needs ${route.length} trains`);
+});

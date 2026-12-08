@@ -1,6 +1,6 @@
 import { action, computed, makeObservable, observableRef } from 'mobx';
 import {
-    decide, evolve, foldEvents, legalClaims, setupGame, viewFor,
+    BASIC_COLOURS, decide, evolve, foldEvents, legalClaims, setupGame, viewFor,
     type CardColour, type ClaimRouteCommand, type Command, type GameConfig, type GameEvent, type GameState, type PlayerId, type PlayerView, type Rejection, type RejectionCode, type Viewer,
 } from '@app/engine';
 
@@ -46,11 +46,24 @@ export class GameSession {
      */
     claimRejection(routeId: string, dropped: CardColour): string | null {
         const route = this.state.map.routes.find((r) => r.id === routeId);
+        const hand = this.state.players[this.state.active].hand;
         if (!route) return null;
-        const allRainbow = dropped === 'rainbow';
+        // Try to pay with cards the player actually holds, so a shortage of trains is not hidden behind
+        // a shortage of cards (the engine checks cards first).
+        let colour: CardColour;
+        let rainbowCount: number;
+        if (dropped === 'rainbow') {
+            rainbowCount = Math.min(hand.rainbow, route.length);
+            colour = route.colour !== 'grey' ? route.colour
+                : BASIC_COLOURS.reduce((best, c) => (hand[c] > hand[best] ? c : best), BASIC_COLOURS[0]);
+            if (rainbowCount === route.length) colour = 'rainbow';
+        } else {
+            colour = dropped;
+            rainbowCount = route.length - Math.min(hand[dropped], route.length);
+        }
         const result = decide(this.state, {
-            type: 'ClaimRoute', playerId: this.activePlayerId, routeId, colour: dropped,
-            colourCount: allRainbow ? 0 : route.length, rainbowCount: allRainbow ? route.length : 0,
+            type: 'ClaimRoute', playerId: this.activePlayerId, routeId, colour,
+            colourCount: route.length - rainbowCount, rainbowCount,
         });
         if (result.ok || CARD_REASONS.includes(result.code)) return null;
         return result.message;
