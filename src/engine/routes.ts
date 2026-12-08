@@ -1,9 +1,9 @@
 import { Emitter } from './emitter';
 import { rejection } from './rejection';
 import { refillFaceUp } from './cards';
-import { CARD_COLOURS, type CardColour, type Command, type DecideResult, type GameState, type MapPack, type MapRoute, type PlayerId, type RejectionCode } from './types';
+import { CARD_COLOURS, type CardColour, type ClaimRouteCommand, type DecideResult, type GameState, type MapPack, type MapRoute, type PlayerId, type RejectionCode } from './types';
 
-type ClaimRoute = Extract<Command, { type: 'ClaimRoute' }>;
+type ClaimRoute = ClaimRouteCommand;
 
 export const routeById = (map: MapPack, id: string): MapRoute | undefined => map.routes.find((r) => r.id === id);
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { decide } from './decide';
-import { legalCommands } from './legal';
-import { drawDeck, drawTickets, newGame, play, playing, withHand } from './testing/helpers';
+import { legalClaims, legalCommands } from './legal';
+import { claim, drawDeck, drawTickets, endTurn, newGame, play, playing, withHand } from './testing/helpers';
 import type { GameState } from './types';
 
 function sampleStates(): GameState[] {
@@ -47,4 +47,26 @@ test('initial ticket choice offers every allowed subset to every player', () => 
     const s = newGame();
     expect(legalCommands(s, 'p1')).toHaveLength(4); // 3 pairs + all three
     expect(legalCommands(s, 'p2')).toHaveLength(4);
+});
+
+test('legal claims for one route match the full legal list for that route', () => {
+    const s = withHand(playing(), 'p1', { red: 2, rainbow: 2, blue: 1 });
+    const all = legalCommands(s, 'p1');
+    expect(all.some((c) => c.type === 'ClaimRoute')).toBe(true);
+    for (const route of s.map.routes) {
+        expect(legalClaims(s, 'p1', route.id)).toEqual(all.filter((c) => c.type === 'ClaimRoute' && c.routeId === route.id));
+    }
+});
+
+test('in a two-player game the twin of a taken double route has no legal claims', () => {
+    let s = withHand(playing(), 'p1', { red: 2 });
+    s = play(play(s, claim('p1', 'ab1', { colour: 'red', colourCount: 2, rainbowCount: 0 })), endTurn('p1'));
+    s = withHand(s, 'p2', { blue: 2 });
+    expect(legalClaims(s, 'p2', 'ab2')).toEqual([]);
+});
+
+test('no legal claims for an unknown route or after drawing a card', () => {
+    const s = withHand(playing(), 'p1', { red: 2 });
+    expect(legalClaims(s, 'p1', 'nope')).toEqual([]);
+    expect(legalClaims(play(s, drawDeck('p1')), 'p1', 'ab1')).toEqual([]);
 });

@@ -5,7 +5,7 @@ export { validateMap } from './map';
 export { setupGame } from './setup';
 export { decide } from './decide';
 export { evolve, foldEvents } from './evolve';
-export { legalCommands } from './legal';
+export { legalClaims, legalCommands } from './legal';
 export { isActionComplete } from './turn';
 export { canPayRouteColour, routeById } from './routes';
 export { viewFor, redactEvent, roughTrains } from './view';

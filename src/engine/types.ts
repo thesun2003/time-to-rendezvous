@@ -113,6 +113,8 @@ export type Command =
     | { type: 'KeepTickets'; playerId: PlayerId; ticketIds: string[] }
     | { type: 'EndTurn'; playerId: PlayerId };
 
+export type ClaimRouteCommand = Extract<Command, { type: 'ClaimRoute' }>;
+
 export interface PlayerScore {
     playerId: PlayerId;
     routePoints: number;

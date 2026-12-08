@@ -1,5 +1,5 @@
 import { decide } from './decide';
-import { BASIC_COLOURS, type CardColour, type Command, type GameState, type PlayerId } from './types';
+import { BASIC_COLOURS, type CardColour, type ClaimRouteCommand, type Command, type GameState, type MapRoute, type PlayerId } from './types';
 
 function subsets<T>(items: T[]): T[][] {
     return items.reduce<T[][]>((all, item) => [...all, ...all.map((s) => [...s, item])], [[]]);
@@ -17,12 +17,17 @@ function candidates(state: GameState, playerId: PlayerId): Command[] {
         { type: 'DrawTickets', playerId },
         { type: 'EndTurn', playerId },
     ];
-    for (const route of state.map.routes) {
-        for (let rainbowCount = 0; rainbowCount <= route.length; rainbowCount++) {
-            const colourCount = route.length - rainbowCount;
-            const colours: CardColour[] = colourCount === 0 ? ['rainbow'] : route.colour === 'grey' ? BASIC_COLOURS : [route.colour];
-            for (const colour of colours) result.push({ type: 'ClaimRoute', playerId, routeId: route.id, colour, colourCount, rainbowCount });
-        }
+    for (const route of state.map.routes) result.push(...claimCandidates(playerId, route));
+    return result;
+}
+
+/** Every way of paying for one route, legal or not. */
+function claimCandidates(playerId: PlayerId, route: MapRoute): ClaimRouteCommand[] {
+    const result: ClaimRouteCommand[] = [];
+    for (let rainbowCount = 0; rainbowCount <= route.length; rainbowCount++) {
+        const colourCount = route.length - rainbowCount;
+        const colours: CardColour[] = colourCount === 0 ? ['rainbow'] : route.colour === 'grey' ? BASIC_COLOURS : [route.colour];
+        for (const colour of colours) result.push({ type: 'ClaimRoute', playerId, routeId: route.id, colour, colourCount, rainbowCount });
     }
     return result;
 }
@@ -31,4 +36,11 @@ function candidates(state: GameState, playerId: PlayerId): Command[] {
 export function legalCommands(state: GameState, playerId: PlayerId): Command[] {
     if (state.phase === 'gameOver') return [];
     return candidates(state, playerId).filter((c) => decide(state, c).ok);
+}
+
+/** Every claim of one route that `decide` would accept from this player right now (cheaper than `legalCommands`). */
+export function legalClaims(state: GameState, playerId: PlayerId, routeId: string): ClaimRouteCommand[] {
+    const route = state.map.routes.find((r) => r.id === routeId);
+    if (state.phase === 'gameOver' || route === undefined) return [];
+    return claimCandidates(playerId, route).filter((c) => decide(state, c).ok);
 }
