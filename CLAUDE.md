@@ -14,7 +14,7 @@ Browser board game on the rules of Ticket to Ride (US). Phaser 4 + TypeScript + 
 ## Rules and maps
 
 - Rules are Ticket to Ride US, unchanged for now; rule changes come once the game works.
-- Authority on rules: `docs/superpowers/specs/2026-12-07-rules-engine-design.md`. Owner decisions that differ from or add to the official rules: explicit `EndTurn` ("Finish turn" button), face-down discard pile (only its size is visible), a short deck at reset is reshuffled together with the discard pile, stuck players are skipped, and the game ends if everyone is stuck.
+- Authority on rules: `docs/superpowers/specs/2026-12-07-rules-engine-design.md`. Owner decisions that differ from or add to the official rules: explicit `EndTurn` ("Finish turn" button), face-down discard pile (only its size is visible), a short deck at reset is reshuffled together with the discard pile, stuck players are skipped, the game ends if everyone is stuck, and other players' train counts are shown only roughly (`roughTrainsStep`; exact for yourself).
 - Maps are data packs in `src/maps/<id>/`. Engine code never names a specific city or route; a map's visuals (art, route shapes) sit beside it and are never read by the engine.
 - Every rule number is a `GameSettings` field with standard defaults; map packs may override, tests shrink them.
 - Piles (deck, ticket deck): index 0 is the top.

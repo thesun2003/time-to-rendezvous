@@ -7,7 +7,10 @@ export interface PublicPlayer {
     handSize: number;
     ticketCount: number;
     pendingTicketCount: number;
-    trains: number;
+    /** Exact trains left: only in the viewer's own entry, null for everyone else. */
+    trains: number | null;
+    /** Trains left rounded down (owner decision): "40+", "30+", …, "1+", "0". Shown for every player. */
+    trainsRough: string;
     score: number;
 }
 
@@ -41,6 +44,13 @@ type HiddenEvent =
 /** An event as one viewer receives it: secrets replaced by counts or null. */
 export type VisibleEvent = GameEvent | HiddenEvent;
 
+/** Trains left as other players see them: rounded down to a multiple of `step`, "1+" below one step, "0" for none. */
+export function roughTrains(trains: number, step: number): string {
+    if (trains <= 0) return '0';
+    if (trains < step) return '1+';
+    return `${Math.floor(trains / step) * step}+`;
+}
+
 const handSize = (hand: Hand) => Object.values(hand).reduce((a, b) => a + b, 0);
 
 export function viewFor(state: GameState, viewer: Viewer): PlayerView {
@@ -54,7 +64,8 @@ export function viewFor(state: GameState, viewer: Viewer): PlayerView {
             handSize: handSize(p.hand),
             ticketCount: p.tickets.length,
             pendingTicketCount: p.pendingTickets?.length ?? 0,
-            trains: p.trains,
+            trains: p.id === viewer ? p.trains : null,
+            trainsRough: roughTrains(p.trains, state.settings.roughTrainsStep),
             score: p.score,
         })),
         activePlayerId: state.players[state.active].id,

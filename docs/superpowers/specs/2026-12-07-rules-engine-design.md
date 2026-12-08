@@ -123,6 +123,7 @@ interface GameSettings {
   ticketsKeepMin: number;          // 1
   endTriggerTrains: number;        // 2  (≤ this at end of a turn starts the final round)
   longestRouteBonus: number;       // 10
+  roughTrainsStep: number;         // 10 — other players' trains are shown rounded down to this (owner decision)
 }
 ```
 
@@ -203,8 +204,9 @@ Events (indicative; builder may refine names and fields):
 ## Hidden information
 
 `viewFor(state, viewer)` where viewer is a player id or `'spectator'`:
-- Public: map, claimed routes, scores during play, trains left, face-up row, deck size, discard pile size (the discard pile is face down, owner decision), ticket deck size, each player's hand size and ticket count, whose turn it is, final-round status.
-- Owner only: own hand (colours), own tickets, own pending ticket choice.
+- Public: map, claimed routes, scores during play, rough trains left (exact for yourself; owner decision, see below), face-up row, deck size, discard pile size (the discard pile is face down, owner decision), ticket deck size, each player's hand size and ticket count, whose turn it is, final-round status.
+- Owner only: own hand (colours), own tickets, own pending ticket choice, own exact trains left.
+- **Rough train counts (owner decision; not in the official rules):** each `PublicPlayer` has `trainsRough` — trains left rounded down to a multiple of `roughTrainsStep` ("40+", "30+", …, "10+"), "1+" below one step, "0" for none — and `trains`, the exact count, only in the viewer's own entry (null otherwise and for spectators). No event carries a train count. Exact counts can still be worked out from claimed route lengths; the rule is about what is shown.
 - Nobody: deck order, discard pile contents, ticket deck order, PRNG state. (Cards that go to the discard are seen when they are played — route payments and a reset face-up row are public events — but the view only exposes the pile's size.)
 - At game end, all tickets are revealed (in `GameEnded`).
 

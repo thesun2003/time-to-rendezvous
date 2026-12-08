@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
     ticketsKeepMin: 1,
     endTriggerTrains: 2,
     longestRouteBonus: 10,
+    roughTrainsStep: 10,
 };
 
 /** Defaults ← map pack overrides ← game config overrides. `deck` and `routePoints` are replaced whole. */

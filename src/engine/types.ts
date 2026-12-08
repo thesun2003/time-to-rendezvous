@@ -29,6 +29,8 @@ export interface GameSettings {
     /** A player with this many trains or fewer at the end of their turn starts the final round. */
     endTriggerTrains: number;
     longestRouteBonus: number;
+    /** Other players see trains left rounded down to a multiple of this (owner decision). */
+    roughTrainsStep: number;
 }
 
 export interface MapCity { id: string; name: string }

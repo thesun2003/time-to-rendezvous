@@ -5,6 +5,7 @@ export function validateMap(map: MapPack, settings: GameSettings, playerCount: n
     const errors: string[] = [];
     const warnings: string[] = [];
     const cityIds = new Set(map.cities.map((c) => c.id));
+    if (settings.roughTrainsStep < 1) errors.push('settings: roughTrainsStep must be at least 1');
 
     const checkDuplicates = (kind: string, ids: string[]) => {
         const seen = new Set<string>();

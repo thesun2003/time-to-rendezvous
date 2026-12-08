@@ -15,6 +15,10 @@ test('tiny and branch maps are valid', () => {
     expect(validateMap(branchMap, DEFAULT_SETTINGS, 2)).toEqual({ errors: [], warnings: [] });
 });
 
+test('a rough train step below 1 is an error', () => {
+    expect(validateMap(tinyMap, { ...DEFAULT_SETTINGS, roughTrainsStep: 0 }, 2).errors).toContain('settings: roughTrainsStep must be at least 1');
+});
+
 test.each<[string, (m: MapPack) => void, RegExp]>([
     ['route names a missing city', (m) => { m.routes[0].cities[1] = 'zz'; }, /missing city zz/],
     ['ticket names a missing city', (m) => { m.tickets[0].cities[0] = 'zz'; }, /missing city zz/],

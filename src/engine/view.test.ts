@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { setupGame } from './setup';
 import { drawDeck, drawTickets, keep, newGame, play, playWithEvents, playing } from './testing/helpers';
 import { tinyMap } from './testing/maps';
-import { redactEvent, viewFor } from './view';
+import { redactEvent, roughTrains, viewFor } from './view';
 import type { GameEvent } from './types';
 
 describe('viewFor', () => {
@@ -12,7 +12,23 @@ describe('viewFor', () => {
         expect(v.me?.hand).toEqual(s.players[0].hand);
         expect(v.me?.pendingTickets).toEqual(s.players[0].pendingTickets);
         expect(JSON.stringify(v)).not.toContain(s.players[1].pendingTickets![0]);
-        expect(v.players[1]).toEqual({ id: 'p2', handSize: 4, ticketCount: 0, pendingTicketCount: 3, trains: 45, score: 0 });
+        expect(v.players[1]).toEqual({ id: 'p2', handSize: 4, ticketCount: 0, pendingTicketCount: 3, trains: null, trainsRough: '40+', score: 0 });
+    });
+
+    test('rough train counts round down to the step', () => {
+        expect([45, 40, 39, 30, 20, 10, 9, 1, 0].map((n) => roughTrains(n, 10)))
+            .toEqual(['40+', '40+', '30+', '30+', '20+', '10+', '1+', '1+', '0']);
+        expect(roughTrains(7, 5)).toBe('5+');
+    });
+
+    test('a player sees their own trains exactly and everyone else roughly', () => {
+        const s = playing();
+        const withTrains = { ...s, players: s.players.map((p, i) => ({ ...p, trains: i === 0 ? 37 : 23 })) };
+        const v = viewFor(withTrains, 'p1');
+        expect(v.players[0]).toMatchObject({ trains: 37, trainsRough: '30+' });
+        expect(v.players[1]).toMatchObject({ trains: null, trainsRough: '20+' });
+        expect(JSON.stringify(viewFor(withTrains, 'p2').players[0])).not.toContain('37');
+        expect(viewFor(withTrains, 'spectator').players.every((p) => p.trains === null)).toBe(true);
     });
 
     test('a spectator sees no private data', () => {
