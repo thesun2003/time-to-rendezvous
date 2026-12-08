@@ -1,7 +1,7 @@
 import { action, computed, makeObservable, observableRef } from 'mobx';
 import {
-    decide, evolve, foldEvents, setupGame, viewFor,
-    type Command, type GameConfig, type GameEvent, type GameState, type PlayerId, type PlayerView, type Rejection, type Viewer,
+    decide, evolve, foldEvents, legalClaims, setupGame, viewFor,
+    type ClaimRouteCommand, type Command, type GameConfig, type GameEvent, type GameState, type PlayerId, type PlayerView, type Rejection, type Viewer,
 } from '@app/engine';
 
 type Listener = (events: GameEvent[]) => void;
@@ -30,6 +30,11 @@ export class GameSession {
 
     view(viewer: Viewer): PlayerView {
         return viewFor(this.state, viewer);
+    }
+
+    /** Every legal way for the active player to claim this route right now. */
+    claimOptions(routeId: string): ClaimRouteCommand[] {
+        return legalClaims(this.state, this.activePlayerId, routeId);
     }
 
     can(command: Command): boolean {

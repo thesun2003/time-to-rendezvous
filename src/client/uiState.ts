@@ -1,5 +1,5 @@
 import { makeAutoObservable } from 'mobx';
-import type { CardColour } from '@app/engine';
+import type { CardColour, ClaimRouteCommand } from '@app/engine';
 import { THEMES, parsePreference, resolveMode, type Mode, type ThemePreference, type ThemeTokens } from '@app/board/theme';
 
 const THEME_KEY = 'ttr.theme';
@@ -15,6 +15,10 @@ function loadPreference(): ThemePreference {
 /** Screen-only state that is not part of the game rules. */
 class UiState {
     draggedCardColour: CardColour | null = null;
+    /** The route under the pointer while a card stack is dragged. */
+    hoveredRouteId: string | null = null;
+    /** A claim waiting for the player to confirm, and where on screen the stack was dropped. */
+    pendingClaim: { claim: ClaimRouteCommand; at: { x: number; y: number } } | null = null;
     /** Short message for the player, e.g. why a move was not allowed. */
     message: string | null = null;
     themePreference: ThemePreference = loadPreference();
@@ -35,6 +39,18 @@ class UiState {
 
     setDraggedCardColour(colour: CardColour | null) {
         this.draggedCardColour = colour;
+    }
+
+    setHoveredRoute(routeId: string | null) {
+        this.hoveredRouteId = routeId;
+    }
+
+    openClaim(claim: ClaimRouteCommand, at: { x: number; y: number }) {
+        this.pendingClaim = { claim, at };
+    }
+
+    closeClaim() {
+        this.pendingClaim = null;
     }
 
     showMessage(message: string | null) {

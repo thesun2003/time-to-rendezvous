@@ -1,4 +1,5 @@
-import type { Command } from '@app/engine';
+import type { CardColour, ClaimRouteCommand, Command } from '@app/engine';
+import { choosePayment } from '@app/board/claim';
 import type { MapEntry } from '@app/board/types';
 import { MAPS } from '@app/maps';
 import { GameSession } from './GameSession';
@@ -20,4 +21,10 @@ export const session = new GameSession({
 export function act(command: Command): void {
     const rejection = session.dispatch(command);
     uiState.showMessage(rejection ? rejection.message : null);
+}
+
+/** The claim the active player would make by dropping this colour stack on the route, or null if it cannot pay. */
+export function claimFor(routeId: string, dropped: CardColour): ClaimRouteCommand | null {
+    const hand = session.view(session.activePlayerId).me?.hand;
+    return hand ? choosePayment(session.claimOptions(routeId), dropped, hand) : null;
 }

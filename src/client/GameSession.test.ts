@@ -51,3 +51,12 @@ test('the view shows the active player their own hand', () => {
     const view = session.view(session.activePlayerId);
     expect(view.me?.hand).toEqual(session.state.players[0].hand);
 });
+
+test('claim options come only for the active player, and none after a card is drawn', () => {
+    const session = newSession();
+    const route = session.state.map.routes.find((r) => session.claimOptions(r.id).length > 0);
+    expect(route).toBeDefined(); // the opening hand of 4 can pay for some short route
+    expect(session.claimOptions(route!.id).every((c) => c.playerId === 'p1')).toBe(true);
+    session.dispatch({ type: 'DrawDeckCard', playerId: 'p1' });
+    expect(session.claimOptions(route!.id)).toEqual([]);
+});
